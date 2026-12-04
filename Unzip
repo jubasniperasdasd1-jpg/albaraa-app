@@ -1,0 +1,29 @@
+name: Unzip Project
+on:
+  workflow_dispatch:
+
+jobs:
+  unzip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GH_PAT }}
+
+      - name: Unzip and push
+        run: |
+          rm -f .github/workflows/unzip.yml
+          unzip -o albaraa-app.zip
+          rm -f albaraa-app.zip
+          rm -rf __MACOSX
+          FOUND=$(find . -maxdepth 2 -mindepth 2 -type d -name ".github" | head -n 1)
+          if [ -n "$FOUND" ]; then
+            DIR=$(dirname "$FOUND")
+            cp -a "$DIR"/. .
+            rm -rf "$DIR"
+          fi
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add -A
+          git commit -m "Unzip project files"
+          git push
