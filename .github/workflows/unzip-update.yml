@@ -15,8 +15,13 @@ jobs:
 
       - name: Extract zip file
         run: |
-          unzip -o "albaraa-app-updated(1).zip" -d .
-          rm "albaraa-app-updated(1).zip"
+          for f in *.zip; do
+            if [ -f "$f" ]; then
+              echo "Extracting: $f"
+              unzip -o "$f" -d . -x ".github/*"
+              rm "$f"
+            fi
+          done
 
       - name: Commit and push updated files
         run: |
