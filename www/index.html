@@ -97,6 +97,23 @@
       animation: toastIn 3.4s ease forwards;
     }
 
+    .hm{--bg:#f4f6fa;--b1:#0a4da2;--b2:#f39200;--cd:#fafafa;--bd:#0a4da2;--tx:#0a3a85;--sub:#64748b;--pos:#16a34a;--neg:#dc2626;background:var(--bg);border-radius:1.25rem;padding:.75rem;min-height:70vh}
+    .hm[data-t=dark]{--bg:rgba(15,23,42,.88);--b1:#1e40af;--b2:#d97706;--cd:#0f172a;--bd:#1e40af;--tx:#e2e8f0;--sub:#94a3b8;--pos:#34d399;--neg:#fb7185}
+    .hm-top{display:flex;justify-content:space-between;align-items:center;gap:.5rem;margin-bottom:.6rem}
+    .hm-pn{font-weight:800;color:var(--tx);cursor:pointer;font-size:.95rem}
+    .hm-tg{border:2px solid var(--bd);color:var(--tx);border-radius:.75rem;padding:.3rem .7rem;font-size:.75rem;font-weight:800;background:transparent}
+    .hm-btns{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;margin-bottom:.9rem}
+    .hm-b{border-radius:.9rem;padding:.8rem .3rem;color:#fff;font-weight:800;font-size:.8rem;text-align:center;border:0;background:var(--b1)}
+    .hm-b.o{background:var(--b2)}
+    .hm-cards{display:grid;grid-template-columns:repeat(2,1fr);gap:.7rem;padding-bottom:70px}
+    .hm-card{background:var(--cd);border:3px solid var(--bd);border-radius:1.1rem;padding:.9rem .4rem;text-align:center;display:flex;flex-direction:column;align-items:center;gap:.3rem}
+    .hm-ic{width:54px;height:54px;border-radius:50%;border:3px solid var(--bd);display:flex;align-items:center;justify-content:center;font-size:1.6rem;background:rgba(10,77,162,.08)}
+    .hm-ct{font-weight:800;color:var(--tx);font-size:.9rem}
+    .hm-cv{font-weight:800;font-size:.85rem;line-height:1.4}
+    .hm-cv.p{color:var(--pos)}.hm-cv.n{color:var(--neg)}.hm-cv.s{color:var(--sub)}
+    .hm-fab{position:fixed;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);left:18px;width:56px;height:56px;border-radius:50%;background:var(--b2);color:#fff;font-size:2rem;font-weight:700;border:0;box-shadow:0 6px 16px rgba(0,0,0,.35);z-index:30}
+    .hm-inp{width:100%;border-radius:.75rem;background:#0f172a;border:1px solid #334155;color:#f1f5f9;padding:.6rem .75rem}
+
     /* تنسيق الطباعة الاحترافي لكشوف الحساب والتقارير */
     @media print {
       body {
@@ -123,6 +140,9 @@
 <body class="min-h-screen flex flex-col">
 
   <!-- حاوية الإشعارات العائمة -->
+  <div id="hm-modal" class="hidden no-print fixed inset-0 z-50 bg-black/70 flex items-start justify-center p-3 overflow-y-auto"><div id="hm-box" class="glass-panel rounded-2xl p-4 w-full max-w-lg my-4 text-sm" style="background:#0f172a"></div></div>
+  <div id="pl-modal" class="hidden no-print fixed inset-0 z-50 bg-black/70 flex items-start justify-center p-3 overflow-y-auto"><div id="pl-box" class="glass-panel rounded-2xl p-4 w-full max-w-lg my-4" style="background:#0f172a"></div></div>
+  <div id="pj-modal" class="hidden no-print fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4"><div id="pj-box" class="glass-panel rounded-2xl p-4 w-full max-w-md max-h-[85vh] overflow-y-auto" style="background:#0f172a"></div></div>
   <div id="toast-container" class="no-print fixed bottom-5 left-5 z-50 flex flex-col gap-2 pointer-events-none max-w-xs sm:max-w-sm"></div>
 
   <!-- الشريط العلوي للمكتب -->
@@ -138,7 +158,7 @@
         <div>
           <h1 id="header-office-name" class="text-base sm:text-lg font-extrabold text-white leading-tight flex flex-wrap items-center gap-2">
             <span>مكتب البراء للمقاولات</span>
-            <span id="header-project-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">برج البراء · 7 طوابق</span>
+            <span id="header-project-badge" onclick="PJ.open()" role="button" style="cursor:pointer" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">برج البراء · 7 طوابق</span>
           </h1>
           <p class="text-[11px] sm:text-xs text-slate-400">نظام إدارة المشتريات، تقسيم الشقق، المبيعات، والذمم</p>
         </div>
@@ -154,6 +174,7 @@
           <span>🏠</span>
           <span>بيع شقة / محل</span>
         </button>
+        <button onclick="PJ.open()" class="px-3 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-extrabold text-xs sm:text-sm transition flex items-center gap-1.5"><span>🏢</span><span>المحاضر</span></button>
         <button onclick="printProjectSummary()" title="طباعة ملخص المشروع" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-bold text-xs sm:text-sm transition flex items-center gap-1.5">
           <span>🖨️</span>
           <span class="hidden sm:inline">طباعة</span>
@@ -164,10 +185,7 @@
     <!-- شريط التنقل الرئيسي بين الأقسام -->
     <nav class="max-w-[1440px] mx-auto px-3 sm:px-5 pb-2.5">
       <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5">
-        <button onclick="switchMainTab('dashboard')" id="nav-dashboard"
-          class="nav-btn shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center gap-1.5 bg-amber-500 text-slate-950 shadow">
-          <span>📊</span><span>الملخص والمراحل</span>
-        </button>
+        <button onclick="switchMainTab('home')" id="nav-home" class="nav-btn shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 bg-slate-800/90 text-slate-300 hover:bg-slate-700"><span>🏠</span><span>الرئيسية</span></button>
         <button onclick="switchMainTab('purchases')" id="nav-purchases"
           class="nav-btn shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 bg-slate-800/90 text-slate-300 hover:bg-slate-700">
           <span>🧱</span><span>المشتريات والمصاريف</span>
@@ -182,6 +200,12 @@
           <span>👥</span><span>المبيعات وذمم المشترين</span>
           <span id="badge-sales-count" class="px-1.5 py-0.5 text-[10px] rounded-full bg-slate-950/60 text-emerald-300">0</span>
         </button>
+        <button onclick="switchMainTab('workshops')" id="nav-workshops"
+          class="nav-btn shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 bg-slate-800/90 text-slate-300 hover:bg-slate-700">
+          <span>👷</span><span>الصندوق والدفعات</span>
+        </button>
+        <button onclick="switchMainTab('parties')" id="nav-parties" class="nav-btn shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 bg-slate-800/90 text-slate-300 hover:bg-slate-700"><span>👷</span><span>الورشات والموردون</span></button>
+        <button onclick="switchMainTab('projects')" id="nav-projects" class="nav-btn shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 bg-slate-800/90 text-slate-300 hover:bg-slate-700"><span>🏗️</span><span>المحاضر والصرف</span></button>
         <button onclick="switchMainTab('settings')" id="nav-settings"
           class="nav-btn shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 bg-slate-800/90 text-slate-300 hover:bg-slate-700">
           <span>⚙️</span><span>التمويل والإعدادات</span>
@@ -191,7 +215,7 @@
   </header>
 
   <!-- الشريط المالي التنفيذي (KPI Cards) — ظاهر دائماً -->
-  <section class="no-print max-w-[1440px] w-full mx-auto px-3 sm:px-5 pt-4">
+  <section id="kpi-strip" class="hidden no-print max-w-[1440px] w-full mx-auto px-3 sm:px-5 pt-4">
     <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-3">
       <!-- إجمالي المصاريف -->
       <div class="glass-panel rounded-2xl p-3.5 border-r-4 border-r-rose-500">
@@ -248,84 +272,7 @@
   <!-- المحتوى الرئيسي للأقسام -->
   <main class="no-print flex-1 max-w-[1440px] w-full mx-auto px-3 sm:px-5 py-4">
 
-    <!-- =================================================================
-         القسم 1: الملخص العام ومراحل التنفيذ
-         ================================================================= -->
-    <section id="tab-dashboard" class="space-y-4">
-      <!-- شريط الترحيب / البيانات التجريبية عند أول تشغيل فارغ -->
-      <div id="empty-welcome-banner" class="hidden glass-panel rounded-2xl p-4 border border-amber-500/40 bg-gradient-to-l from-amber-500/10 to-slate-900 flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-start gap-3">
-          <span class="text-2xl">✨</span>
-          <div>
-            <h2 class="text-sm sm:text-base font-extrabold text-amber-300">مرحباً بك في نظام إدارة مكتب البراء للمقاولات</h2>
-            <p class="text-xs text-slate-300 mt-0.5">يمكنك البدء بإدخال فواتير الحديد والإسمنت وبيع الشقق مباشرة، أو تحميل أمثلة جاهزة لتجربة النظام أولاً.</p>
-          </div>
-        </div>
-        <div class="flex items-center gap-2">
-          <button onclick="loadSampleDemoData()" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs transition">
-            تحميل أمثلة تجريبية
-          </button>
-          <button onclick="dismissWelcomeBanner()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs transition">
-            البدء بملف فارغ
-          </button>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <!-- مراحل التنفيذ الـ 10 (تحكم يدوي بالحالة ونسبة الإنجاز) -->
-        <div class="lg:col-span-7 glass-panel rounded-2xl p-4">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-            <div>
-              <h2 class="text-base font-extrabold text-white flex items-center gap-2">
-                <span>🏗️</span>
-                <span>مراحل تنفيذ المشروع (تحديث يدوي)</span>
-              </h2>
-              <p class="text-xs text-slate-400">حدّث حالة كل مرحلة وتاريخ إنجازها وتكاليفها المرتبطة</p>
-            </div>
-            <div class="text-left">
-              <div class="text-[11px] text-slate-400">نسبة الإنجاز الكلية</div>
-              <div id="dash-overall-pct" class="text-base font-black text-amber-300">0%</div>
-            </div>
-          </div>
-
-          <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden mb-4">
-            <div id="dash-overall-bar" class="h-full bg-gradient-to-l from-amber-400 to-emerald-400 rounded-full transition-all duration-500" style="width: 0%"></div>
-          </div>
-
-          <div id="dashboard-stages-list" class="space-y-2.5 max-h-[540px] overflow-y-auto pl-1">
-            <!-- يتم توليد المراحل برمجياً -->
-          </div>
-        </div>
-
-        <!-- العمود الجانبي: توزيع مصاريف المواد + أحدث العمليات -->
-        <div class="lg:col-span-5 space-y-4">
-          <!-- توزيع تكاليف المواد والمصاريف -->
-          <div class="glass-panel rounded-2xl p-4">
-            <div class="flex items-center justify-between mb-3">
-              <h2 class="text-sm sm:text-base font-extrabold text-white flex items-center gap-2">
-                <span>📦</span>
-                <span>ملخص كميات وتكاليف المواد المشتراة</span>
-              </h2>
-              <button onclick="switchMainTab('purchases')" class="text-xs text-amber-400 hover:text-amber-300 font-bold">التفاصيل ←</button>
-            </div>
-            <div id="dash-material-breakdown" class="space-y-2.5">
-              <!-- يتم توليد ملخص المواد برمجياً -->
-            </div>
-          </div>
-
-          <!-- أحدث عمليات الشراء والبيع -->
-          <div class="glass-panel rounded-2xl p-4">
-            <h2 class="text-sm sm:text-base font-extrabold text-white mb-3 flex items-center gap-2">
-              <span>🕒</span>
-              <span>أحدث الحركات المالية المسجلة</span>
-            </h2>
-            <div id="dash-recent-activity" class="space-y-2 max-h-[260px] overflow-y-auto pl-1">
-              <!-- يتم توليدها برمجياً -->
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
+    
 
     <!-- =================================================================
          القسم 2: المشتريات والمصاريف (إدخال يدوي للحديد والإسمنت والرمل والبحص...)
@@ -404,8 +351,9 @@
               </div>
               <div>
                 <label class="block text-xs font-bold text-emerald-300 mb-1">المبلغ المدفوع الآن *</label>
-                <input type="number" id="p-paid" step="any" min="0" required
+                <input type="number" id="p-paid" step="any" min="0" value="0" oninput="updatePurchaseRemainingHint()"
                   class="w-full rounded-xl bg-slate-900 border border-emerald-500/40 focus:border-emerald-400 focus:outline-none px-3 py-2 text-emerald-300 font-extrabold tabular-nums" />
+                <div id="p-rem-hint" class="text-[11px] mt-1 font-bold text-slate-400"></div>
               </div>
               <div class="col-span-2 flex items-center justify-between text-[11px] text-slate-400">
                 <span>اترك «المدفوع» مساوياً للإجمالي إذا دُفع نقداً بالكامل، أو أقل إذا بقي ذمة للمورد.</span>
@@ -522,6 +470,13 @@
             <button onclick="setUnitsPlanView('residential')" id="plan-btn-residential"
               class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-slate-800 text-slate-300 hover:bg-slate-700">
               🏢 الطوابق السكنية 1–6 (410 م² · 42 شقة)
+            </button>
+            <button onclick="setUnitsPlanView('custom')" id="plan-btn-custom"
+              class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-slate-800 text-slate-300 hover:bg-slate-700">
+              📐 مخططات المحضر
+            </button>
+            <button onclick="PL.open()" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition bg-emerald-600 hover:bg-emerald-500 text-white">
+              ➕ إضافة مخطط من صورة
             </button>
             <button onclick="setUnitsPlanView('list')" id="plan-btn-list"
               class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-slate-800 text-slate-300 hover:bg-slate-700">
@@ -662,6 +617,13 @@
     <!-- =================================================================
          القسم 5: التمويل ورأس المال والإعدادات والنسخ الاحتياطي
          ================================================================= -->
+    <section id="tab-home" class="hidden"><div id="hm-root"></div></section>
+
+    <section id="tab-workshops" class="hidden space-y-4"><div id="ws-root"></div></section>
+
+    <section id="tab-parties" class="hidden"><div id="wk-root"></div></section>
+    <section id="tab-projects" class="hidden"><div id="pr-root"></div></section>
+
     <section id="tab-settings" class="hidden space-y-4">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
         <!-- إعدادات المكتب والعملة -->
@@ -835,7 +797,7 @@
           </div>
           <div>
             <label class="block text-xs font-bold text-emerald-300 mb-1">قيمة الدفعة *</label>
-            <input type="number" id="pay-amount" step="any" min="0.01" required class="w-full rounded-xl bg-slate-950 border border-emerald-500/50 px-3 py-2 text-emerald-300 font-extrabold" />
+            <input type="text" data-money inputmode="decimal" autocomplete="off" oninput="mnyInput(this)" id="pay-amount" required class="w-full rounded-xl bg-slate-950 border border-emerald-500/50 px-3 py-2 text-emerald-300 font-extrabold" />
           </div>
         </div>
         <div>
@@ -917,7 +879,7 @@
         <input type="hidden" id="sup-purchase-id" />
         <div>
           <label class="block text-xs font-bold text-emerald-300 mb-1">المبلغ المسدد الآن للمورد *</label>
-          <input type="number" id="sup-pay-amount" step="any" min="0.01" required
+          <input type="text" data-money inputmode="decimal" autocomplete="off" oninput="mnyInput(this)" id="sup-pay-amount" required
             class="w-full rounded-xl bg-slate-950 border border-emerald-500/50 px-3 py-2.5 text-emerald-300 font-extrabold" />
         </div>
         <div class="flex justify-end gap-2 pt-2">
@@ -946,6 +908,40 @@
        ========================================================================= */
 
     const STORAGE_KEY = 'albaraa_contractor_erp_v1';
+    const PJ_INDEX = 'albaraa_projects_v1', GLOBAL_KEY = 'albaraa_global_v1';
+    let projIndex = { active: 'p1', list: [{ id: 'p1', name: '' }] };
+    const projKey = id => id === 'p1' ? STORAGE_KEY : STORAGE_KEY + '__' + id;
+    let generalView = false; /* true = عرض «اللوحة العامة» لكل المحاضر بدل محضر واحد */
+
+    /* ===== فواصل الآلاف أثناء كتابة المبالغ ===== */
+    function mnyUnf(x) {
+      return String(x == null ? '' : x)
+        .replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))
+        .replace(/٫/g, '.').replace(/[٬,\s]/g, '');
+    }
+    function mnyFmt(x) {
+      const t = mnyUnf(x).replace(/[^0-9.]/g, '');
+      const i = t.indexOf('.');
+      let int = i === -1 ? t : t.slice(0, i);
+      const dec = i === -1 ? null : t.slice(i + 1).replace(/\./g, '');
+      int = int.replace(/^0+(?=\d)/, '').replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+      return dec === null ? int : int + '.' + dec;
+    }
+    function fmtTime(t) {
+      const m = /^(\d{1,2}):(\d{2})/.exec(t || ''); if (!m) return '';
+      let h = +m[1]; const ap = h >= 12 ? 'م' : 'ص'; h = h % 12 || 12; return h + ':' + m[2] + ' ' + ap;
+    }
+    function nowHM() { const d = new Date(); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
+    function mnyInput(el) {
+      const old = el.value, pos = el.selectionStart == null ? old.length : el.selectionStart;
+      const before = mnyUnf(old.slice(0, pos)).replace(/[^0-9.]/g, '').length;
+      const nv = mnyFmt(old);
+      if (nv === old) return;
+      el.value = nv;
+      let c = 0, n = 0;
+      while (c < nv.length && n < before) { if (/[0-9.]/.test(nv[c])) n++; c++; }
+      try { el.setSelectionRange(c, c); } catch (e) { }
+    }
 
     const CATEGORIES = {
       steel:         { name: 'حديد تسليح',      icon: '🔩', defaultUnit: 'طن',     color: 'bg-sky-500' },
@@ -1038,12 +1034,13 @@
         stages: DEFAULT_STAGES.map(s => ({ ...s })),
         purchases: [],
         units: buildInitialUnits(),
+        workshops: [], winv: [], wpay: [], wcash: [], wlog: [], wlastRate: 0, plans: [],
         capital: [],
       };
     }
 
     let state = createEmptyState();
-    let activeMainTab = 'dashboard';
+    let activeMainTab = 'home';
     let unitsPlanView = 'ground'; // ground | residential | list
     let selectedResFloor = 1;
     let selectedUnitId = 'shop_1';
@@ -1097,7 +1094,9 @@
 
     function saveState() {
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        localStorage.setItem(projKey(projIndex.active), JSON.stringify(state));
+        const it = projIndex.list.find(p => p.id === projIndex.active);
+        if (it && state.settings && it.name !== state.settings.projectName) { it.name = state.settings.projectName; saveIndex(); }
       } catch (e) {
         console.warn('تعذر الحفظ في المتصفح:', e);
       }
@@ -1105,7 +1104,7 @@
 
     function loadState() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
+        const raw = localStorage.getItem(projKey(projIndex.active));
         if (!raw) {
           state = createEmptyState();
           return;
@@ -1168,8 +1167,10 @@
        ========================================================================= */
 
     function switchMainTab(tab) {
+      if (generalView && ['purchases', 'units', 'sales'].includes(tab)) generalView = false; /* هذه التبويبات خاصة بمحضر واحد */
       activeMainTab = tab;
-      ['dashboard', 'purchases', 'units', 'sales', 'settings'].forEach(t => {
+      document.getElementById('kpi-strip').classList.toggle('hidden', tab !== 'dashboard');
+      ['home', 'purchases', 'units', 'sales', 'workshops', 'parties', 'projects', 'settings'].forEach(t => {
         const sec = document.getElementById(`tab-${t}`);
         const btn = document.getElementById(`nav-${t}`);
         if (t === tab) {
@@ -1191,10 +1192,10 @@
       }, 60);
     }
 
-    function computeFinancials() {
+    function computeFinancials(st = state) {
       let totalExpenses = 0;
       let totalExpensesPaid = 0;
-      state.purchases.forEach(p => {
+      st.purchases.forEach(p => {
         totalExpenses += Number(p.total) || 0;
         totalExpensesPaid += Number(p.paid) || 0;
       });
@@ -1207,7 +1208,7 @@
       let soldShops = 0;
       let debtorsCount = 0;
 
-      state.units.forEach(u => {
+      st.units.forEach(u => {
         if (u.sale) {
           const price = Number(u.sale.price) || 0;
           const paid = getUnitPaid(u);
@@ -1221,7 +1222,7 @@
         }
       });
 
-      const totalCapital = state.capital.reduce((s, c) => s + (Number(c.amount) || 0), 0);
+      const totalCapital = st.capital.reduce((s, c) => s + (Number(c.amount) || 0), 0);
       const cashbox = totalCapital + totalCollected - totalExpensesPaid;
 
       return {
@@ -1241,7 +1242,7 @@
 
     function renderKPIsAndHeader() {
       document.getElementById('header-office-name').firstElementChild.textContent = state.settings.officeName;
-      document.getElementById('header-project-badge').textContent = state.settings.projectName;
+      document.getElementById('header-project-badge').textContent = (generalView ? '📊 لوحة عامة' : '🏢 ' + state.settings.projectName) + ' ▾';
 
       const f = computeFinancials();
       document.getElementById('kpi-expenses').textContent = formatMoney(f.totalExpenses);
@@ -1268,6 +1269,7 @@
        ========================================================================= */
 
     function renderDashboard() {
+      if (!document.getElementById('dashboard-stages-list')) return; /* قسم الملخص والمراحل محذوف */
       const banner = document.getElementById('empty-welcome-banner');
       if (!state.bannerDismissed && state.purchases.length === 0 && !state.units.some(u => u.sale)) {
         banner.classList.remove('hidden');
@@ -1471,15 +1473,22 @@
       if (source === 'unit' && qty > 0 && unitPrice > 0) {
         const calc = Math.round(qty * unitPrice * 100) / 100;
         totalEl.value = calc;
-        paidEl.value = calc;
-      } else if (source === 'total') {
-        const total = parseFloat(totalEl.value) || 0;
-        paidEl.value = total;
       }
+      updatePurchaseRemainingHint();
     }
 
     function syncPaidWithTotal() {
       document.getElementById('p-paid').value = document.getElementById('p-total').value || 0;
+      updatePurchaseRemainingHint();
+    }
+
+    function updatePurchaseRemainingHint() {
+      const el = document.getElementById('p-rem-hint'); if (!el) return;
+      const total = parseFloat(document.getElementById('p-total').value) || 0;
+      const paid = parseFloat(document.getElementById('p-paid').value) || 0;
+      const rem = Math.round((total - paid) * 100) / 100;
+      el.textContent = total > 0 ? (rem > 0 ? '⚠️ المتبقي ذمة للمورد: ' + formatMoney(rem) : rem === 0 ? '✓ مدفوعة بالكامل' : 'المدفوع أكبر من الإجمالي') : '';
+      el.className = 'text-[11px] mt-1 font-bold ' + (rem > 0 ? 'text-rose-300' : 'text-emerald-300');
     }
 
     function resetPurchaseForm() {
@@ -1491,7 +1500,8 @@
       document.getElementById('p-unit').value = 'طن';
       document.getElementById('p-unit-price').value = '';
       document.getElementById('p-total').value = '';
-      document.getElementById('p-paid').value = '';
+      document.getElementById('p-paid').value = '0';
+      updatePurchaseRemainingHint();
       document.getElementById('p-supplier').value = '';
       document.getElementById('p-stage').value = '';
       document.getElementById('p-notes').value = '';
@@ -1512,7 +1522,7 @@
       const unitPrice = parseFloat(document.getElementById('p-unit-price').value) || 0;
       const total = parseFloat(document.getElementById('p-total').value) || 0;
       let paid = parseFloat(document.getElementById('p-paid').value);
-      if (isNaN(paid)) paid = total;
+      if (isNaN(paid)) paid = 0;
       if (paid > total) paid = total;
 
       const supplier = document.getElementById('p-supplier').value.trim();
@@ -1561,6 +1571,7 @@
       document.getElementById('p-unit-price').value = p.unitPrice;
       document.getElementById('p-total').value = p.total;
       document.getElementById('p-paid').value = p.paid;
+      updatePurchaseRemainingHint();
       document.getElementById('p-supplier').value = p.supplier || '';
       document.getElementById('p-stage').value = p.stageId || '';
       document.getElementById('p-notes').value = p.notes || '';
@@ -1596,15 +1607,14 @@
         <div class="font-extrabold text-white">${escapeHTML(p.itemName)} ${p.supplier ? '— ' + escapeHTML(p.supplier) : ''}</div>
         <div class="text-slate-400 mt-1">الإجمالي: <strong class="text-slate-200">${formatMoney(p.total)}</strong> · المدفوع: <strong class="text-emerald-400">${formatMoney(p.paid)}</strong> · المتبقي: <strong class="text-rose-400">${formatMoney(rem)}</strong></div>
       `;
-      document.getElementById('sup-pay-amount').value = rem;
-      document.getElementById('sup-pay-amount').max = rem;
+      document.getElementById('sup-pay-amount').value = mnyFmt(rem);
       openModal('modal-pay-supplier');
     }
 
     function handlePaySupplierBalance(e) {
       e.preventDefault();
       const id = document.getElementById('sup-purchase-id').value;
-      const amt = parseFloat(document.getElementById('sup-pay-amount').value) || 0;
+      const amt = parseFloat(mnyUnf(document.getElementById('sup-pay-amount').value)) || 0;
       const p = state.purchases.find(x => x.id === id);
       if (!p || amt <= 0) return;
       p.paid = Math.min(Number(p.total) || 0, (Number(p.paid) || 0) + amt);
@@ -1684,7 +1694,7 @@
 
     function setUnitsPlanView(view) {
       unitsPlanView = view;
-      ['ground', 'residential', 'list'].forEach(v => {
+      ['ground', 'residential', 'list', 'custom'].forEach(v => {
         const btn = document.getElementById(`plan-btn-${v}`);
         if (v === view) {
           btn.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition bg-amber-500 text-slate-950';
@@ -1693,6 +1703,7 @@
         }
       });
 
+      PL.hideTemplate();
       const bpLayout = document.getElementById('units-blueprint-layout');
       const listLayout = document.getElementById('units-table-layout');
       const floorPills = document.getElementById('res-floor-pills');
@@ -1708,6 +1719,12 @@
           floorPills.classList.add('hidden');
           if (!state.units.find(u => u.id === selectedUnitId && u.floor === 0)) {
             selectedUnitId = 'shop_1';
+          }
+        } else if (view === 'custom') {
+          floorPills.classList.remove('hidden');
+          if (!state.units.find(u => u.id === selectedUnitId && u.plan)) {
+            const first = state.units.find(u => u.plan === PL.cur()) || state.units.find(u => u.plan);
+            selectedUnitId = first ? first.id : null;
           }
         } else {
           floorPills.classList.remove('hidden');
@@ -1746,6 +1763,7 @@
 
     function renderBlueprintAndInspector() {
       const svg = document.getElementById('active-blueprint-svg');
+      if (unitsPlanView === 'custom') { PL.draw(svg); renderUnitDetailPanel(); return; }
       if (unitsPlanView === 'ground') {
         svg.setAttribute('viewBox', '0 0 420 530');
         const c = (id) => getUnitColors(id);
@@ -1935,6 +1953,7 @@
     function selectUnit(unitId) {
       selectedUnitId = unitId;
       const u = state.units.find(x => x.id === unitId);
+      if (u && u.plan && unitsPlanView === 'list') { PL.focus(u.plan); return; }
       if (u && unitsPlanView === 'list') {
         if (u.floor === 0) {
           unitsPlanView = 'ground';
@@ -2228,7 +2247,7 @@
       const rem = getUnitRemaining(u);
       document.getElementById('pay-unit-id').value = u.id;
       document.getElementById('pay-date').value = todayISO();
-      document.getElementById('pay-amount').value = rem > 0 ? rem : '';
+      document.getElementById('pay-amount').value = rem > 0 ? mnyFmt(rem) : '';
       document.getElementById('pay-note').value = '';
       document.getElementById('pay-modal-summary').innerHTML = `
         <div class="font-extrabold text-white">${escapeHTML(u.name)} — المشتري: ${escapeHTML(u.sale.buyer)}</div>
@@ -2243,7 +2262,7 @@
       const u = state.units.find(x => x.id === unitId);
       if (!u || !u.sale) return;
       const date = document.getElementById('pay-date').value || todayISO();
-      const amount = parseFloat(document.getElementById('pay-amount').value) || 0;
+      const amount = parseFloat(mnyUnf(document.getElementById('pay-amount').value)) || 0;
       const note = document.getElementById('pay-note').value.trim();
       if (amount <= 0) return;
 
@@ -2477,7 +2496,7 @@
       });
     }
 
-    /* حفظ/مشاركة الملفات: داخل تطبيق أندرويد (Capacitor) أو المتصفح */
+    /* حفظ/مشاركة الملفات: داخل تطبيق أندرويد (Capacitor) ثم صفحة Claude ثم المتصفح */
     async function saveFileCompat(filename, content, mime) {
       const cap = window.Capacitor;
       if (cap && cap.isNativePlatform && cap.isNativePlatform() && cap.Plugins && cap.Plugins.Filesystem) {
@@ -2505,10 +2524,10 @@
       }
       const blob = content instanceof Blob ? content : new Blob([content], { type: mime });
       const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = filename;
-      a.click();
+      const el = document.createElement('a');
+      el.href = url;
+      el.download = filename;
+      el.click();
       URL.revokeObjectURL(url);
       return true;
     }
@@ -2558,7 +2577,7 @@
     }
 
     async function exportBackupJSON() {
-      const ok = await saveFileCompat(`albaraa_backup_${todayISO()}.json`, JSON.stringify(state, null, 2), 'application/json;charset=utf-8');
+      const ok = await saveFileCompat(`albaraa_backup_${todayISO()}.json`, JSON.stringify(buildFullBackup(), null, 2), 'application/json;charset=utf-8');
       if (ok) showToast('تم تجهيز النسخة الاحتياطية بنجاح ✓', 'success');
     }
 
@@ -2569,6 +2588,7 @@
       reader.onload = (ev) => {
         try {
           const parsed = JSON.parse(ev.target.result);
+          if (parsed && parsed.v === 2 && parsed.projects) { restoreFullBackup(parsed); return; }
           if (!parsed || !Array.isArray(parsed.units) || !Array.isArray(parsed.purchases)) {
             showToast('ملف النسخة الاحتياطية غير صالح!', 'error');
             return;
@@ -2839,7 +2859,7 @@
     }
 
     function resetAllData() {
-      localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(projKey(projIndex.active));
       state = createEmptyState();
       state.bannerDismissed = true;
       saveState();
@@ -2852,7 +2872,6 @@
        ========================================================================= */
 
     function renderCurrentView() {
-      if (activeMainTab === 'dashboard') renderDashboard();
       if (activeMainTab === 'purchases') renderPurchasesTable();
       if (activeMainTab === 'units') {
         if (unitsPlanView === 'list') renderUnitsListTable();
@@ -2860,19 +2879,695 @@
       }
       if (activeMainTab === 'sales') renderSalesLedger();
       if (activeMainTab === 'settings') renderSettings();
+      if (activeMainTab === 'workshops') WS.render();
+      if (activeMainTab === 'home') HM.render();
+      if (activeMainTab === 'parties') WK.render();
+      if (activeMainTab === 'projects') PR.render();
     }
 
+    /* ===== المحاضر (كل محضر له بياناته ونفس الواجهة) + بيانات الورشات المشتركة ===== */
+    const G = { workshops: [], winv: [], wpay: [], wcash: [], wlog: [], wlastRate: 0 };
+    function saveIndex() { try { localStorage.setItem(PJ_INDEX, JSON.stringify(projIndex)); } catch (e) { } }
+    function saveG() { try { localStorage.setItem(GLOBAL_KEY, JSON.stringify(G)); } catch (e) { showToast('تعذّر حفظ بيانات الورشات!', 'error'); } }
+    function initProjects() {
+      try {
+        const raw = localStorage.getItem(PJ_INDEX);
+        if (raw) {
+          const d = JSON.parse(raw);
+          if (d && Array.isArray(d.list) && d.list.length && d.list.some(p => p.id === d.active)) { projIndex = d; return; }
+        }
+      } catch (e) { }
+      /* لا يوجد فهرس صالح: نعيد بناءه من المحاضر المحفوظة حتى لا يضيع شيء */
+      const list = [{ id: 'p1', name: '' }];
+      try {
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (k && k.startsWith(STORAGE_KEY + '__')) {
+            let nm = '';
+            try { nm = JSON.parse(localStorage.getItem(k)).settings.projectName || ''; } catch (e) { }
+            list.push({ id: k.slice((STORAGE_KEY + '__').length), name: nm });
+          }
+        }
+      } catch (e) { }
+      projIndex = { active: 'p1', list };
+      saveIndex();
+    }
+    function loadG() {
+      try {
+        const raw = localStorage.getItem(GLOBAL_KEY);
+        if (raw) { Object.assign(G, JSON.parse(raw)); return; }
+      } catch (e) { return; }
+      /* أول تشغيل: ننقل ما سُجّل سابقًا في تبويب الورشات إلى المخزن المشترك */
+      if (projIndex.active === 'p1') {
+        ['workshops', 'winv', 'wpay', 'wcash', 'wlog'].forEach(k => {
+          if (Array.isArray(state[k]) && state[k].length) G[k] = state[k].map(x => (k === 'winv' || k === 'wpay') ? { ...x, proj: x.proj || 'p1' } : x);
+        });
+        if (typeof state.wlastRate === 'number') G.wlastRate = state.wlastRate;
+        saveG();
+      }
+    }
+    function buildFullBackup() {
+      saveState();
+      const all = { v: 2, active: projIndex.active, index: projIndex, projects: {}, global: G };
+      projIndex.list.forEach(p => { try { all.projects[p.id] = JSON.parse(localStorage.getItem(projKey(p.id))); } catch (e) { all.projects[p.id] = null; } });
+      return all;
+    }
+    function restoreFullBackup(b) {
+      try {
+        const ids = Object.keys(b.projects || {}).filter(id => b.projects[id]);
+        if (!ids.length) throw new Error('empty');
+        ids.forEach(id => localStorage.setItem(projKey(id), JSON.stringify(b.projects[id])));
+        projIndex = (b.index && Array.isArray(b.index.list) && b.index.list.length) ? b.index : { active: ids[0], list: ids.map(id => ({ id, name: (b.projects[id].settings && b.projects[id].settings.projectName) || id })) };
+        if (!projIndex.list.some(p => p.id === projIndex.active)) projIndex.active = projIndex.list[0].id;
+        saveIndex();
+        Object.assign(G, { workshops: [], winv: [], wpay: [], wcash: [], wlog: [], wlastRate: 0 }, b.global || {});
+        saveG();
+        state = createEmptyState(); loadState(); renderAll();
+        showToast('تم استيراد النسخة الكاملة (كل المحاضر) ✓', 'success');
+      } catch (e) { showToast('تعذّر استيراد النسخة الكاملة!', 'error'); }
+    }
+    const PJ = (() => {
+      const g = id => document.getElementById(id);
+      function draw() {
+        g('pj-box').innerHTML = `<div class="flex justify-between items-center mb-3"><h2 class="text-base font-extrabold text-amber-300">🏢 المحاضر</h2><button onclick="PJ.close()" class="text-slate-400 text-lg px-2">✕</button></div><div class="space-y-2 mb-4">` +
+          `<button onclick="PJ.general()" class="w-full text-right px-3 py-3 rounded-xl border font-bold ${generalView ? 'bg-amber-500 text-slate-950 border-amber-400' : 'bg-slate-800 border-slate-700 text-slate-100'}">📊 لوحة عامة${generalView ? ' ✓' : ''}</button>` +
+          projIndex.list.map(p => { const on = !generalView && p.id === projIndex.active; return `<button onclick="PJ.go('${p.id}')" class="w-full text-right px-3 py-3 rounded-xl border font-bold ${on ? 'bg-amber-500 text-slate-950 border-amber-400' : 'bg-slate-800 border-slate-700 text-slate-100'}">${escapeHTML(p.name || 'بدون اسم')}${on ? ' ✓' : ''}</button>`; }).join('') +
+          `</div><div class="flex gap-2"><input id="pj-new" placeholder="اسم محضر جديد" class="flex-1 rounded-xl bg-slate-900 border border-slate-700 focus:border-amber-400 focus:outline-none px-3 py-2.5 text-slate-100"><button onclick="PJ.add()" class="px-4 rounded-xl bg-emerald-600 font-extrabold">+ إضافة</button></div><p class="text-[11px] text-slate-400 mt-3">لكل محضر مراحله ومشترياته ومبيعاته ومخططه. الورشات والصندوقان مشتركة بين كل المحاضر.</p>`;
+      }
+      function refresh() { selectedUnitId = null; resetPurchaseForm(); renderAll(); }
+      return {
+        open() { draw(); g('pj-modal').classList.remove('hidden'); },
+        close() { g('pj-modal').classList.add('hidden'); },
+        general() {
+          saveState();
+          generalView = true;
+          PJ.close(); switchMainTab('home'); renderKPIsAndHeader();
+          showToast('اللوحة العامة — كل المحاضر', 'success');
+        },
+        go(id) {
+          const wasGeneral = generalView; generalView = false;
+          if (id === projIndex.active && !wasGeneral) { PJ.close(); return; }
+          saveState();
+          projIndex.active = id; saveIndex();
+          state = createEmptyState(); loadState();
+          refresh(); PJ.close(); if (wasGeneral) switchMainTab('home');
+          showToast('تم التحويل إلى: ' + state.settings.projectName, 'success');
+        },
+        add() {
+          const n = (g('pj-new').value || '').trim();
+          if (!n) return showToast('اكتب اسم المحضر', 'warn');
+          if (projIndex.list.some(p => p.name === n)) return showToast('الاسم موجود', 'warn');
+          saveState(); generalView = false;
+          const id = 'p' + Date.now().toString(36);
+          projIndex.list.push({ id, name: n }); projIndex.active = id; saveIndex();
+          state = createEmptyState(); state.settings.projectName = n; state.bannerDismissed = true; state.units = []; state.plans = [];
+          saveState(); refresh(); PJ.close();
+          showToast('تم إنشاء المحضر والتحويل إليه ✓', 'success');
+        },
+      };
+    })();
+
+    /* ===== الصندوق والدفعات (عملتان: دولار / ليرة) — كل دفعة تُسجَّل على ورشة/مورد ومحضر (أو عدة محاضر) ===== */
+    const WS = ((state, saveState) => {
+      const g = id => document.getElementById(id);
+      let mode = 'pay', voiding = null, pl = null, lp = 'all', ack = false;
+      const cn = c => c === 'USD' ? 'دولار' : 'ليرة';
+      const r2 = n => Math.round((+n + Number.EPSILON) * 100) / 100;
+      const f = (n, c) => r2(n).toLocaleString('en-US', { maximumFractionDigits: 2 }) + (c === 'USD' ? ' $' : ' ل.س');
+      const live = a => a.filter(x => !x.void);
+      const sum = (a, fn) => r2(a.reduce((t, x) => t + fn(x), 0));
+      const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+      const inp = 'w-full rounded-xl bg-slate-900 border border-slate-700 focus:border-amber-400 focus:outline-none px-3 py-2.5 text-slate-100';
+      const v = id => g(id) ? (g(id).hasAttribute('data-money') ? mnyUnf(g(id).value) : g(id).value.trim()) : '';
+      const PJL = () => projIndex.list;
+      const pn = id => { const p = PJL().find(x => x.id === (id || 'p1')); return p && p.name ? p.name : '—'; };
+      function ensure() {
+        ['workshops', 'winv', 'wpay', 'wcash', 'wlog'].forEach(k => { if (!Array.isArray(state[k])) state[k] = []; });
+        if (typeof state.wlastRate !== 'number') state.wlastRate = 0;
+      }
+      const P = id => state.workshops.find(x => x.id === id);
+      const bal = p => r2(sum(live(state.winv).filter(i => i.party === p.id), i => i.amount) - sum(live(state.wpay).filter(y => y.party === p.id), y => y.eq));
+      const balP = (p, pr) => r2(sum(live(state.winv).filter(i => i.party === p.id && (i.proj || 'p1') === pr), i => i.amount) - sum(live(state.wpay).filter(y => y.party === p.id && (y.proj || 'p1') === pr), y => y.eq));
+      function box(c) {
+        let b = 0;
+        live(state.wcash).forEach(m => {
+          if (m.kind === 'in' && m.box === c) b += m.amount;
+          else if (m.kind === 'dir' && m.box === c) b -= m.amount;
+          else if (m.kind === 'xfer') { if (m.box === c) b -= m.amount; if (m.to === c) b += m.toAmt; }
+        });
+        live(state.wpay).forEach(y => { if (y.box === c) b -= y.paid; });
+        return r2(b);
+      }
+      const eq = (p, b, paid, rate) => b === p.cur ? r2(paid) : (p.cur === 'USD' ? r2(paid / rate) : r2(paid * rate));
+      const toBox = (p, b, e, rate) => b === p.cur ? r2(e) : (p.cur === 'USD' ? r2(e * rate) : r2(e / rate));
+      const devWarn = r => state.wlastRate && r > 0 && Math.abs(r / state.wlastRate - 1) > 0.1 ? `سعر الصرف يختلف أكثر من 10% عن آخر سعر (${state.wlastRate})` : '';
+      function log(m) { state.wlog.unshift({ t: new Date().toISOString(), m }); state.wlog = state.wlog.slice(0, 1000); }
+      function done(msg, m) { log(m); saveState(); render(); showToast(msg, 'success'); }
+      const F = (t, h, c) => `<div class="${c || ''}"><label class="block text-xs font-bold text-slate-300 mb-1">${t}</label>${h}</div>`;
+      const num = (id, ev) => `<input id="${id}" type="text" data-money autocomplete="off" inputmode="decimal" oninput="mnyInput(this);${ev || 'WS.pv()'}" class="${inp} tabular-nums">`;
+      const dt = id => `<input id="${id}" type="date" value="${todayISO()}" class="${inp}">`;
+      const tm = id => `<input id="${id}" type="time" value="${nowHM()}" class="${inp}">`;
+      const partyOpts = () => state.workshops.map(x => `<option value="${x.id}">${x.kind === 's' ? '🏪' : '👷'} ${escapeHTML(x.name)} · ${cn(x.cur)}</option>`).join('');
+      const projOpts = sel => PJL().map(p => `<option value="${p.id}" ${p.id === sel ? 'selected' : ''}>${escapeHTML(p.name || 'بدون اسم')}</option>`).join('');
+      const boxSel = (id, ev) => `<select id="${id}" ${ev ? `onchange="${ev}"` : ''} class="${inp}"><option value="USD">دولار</option><option value="SYP">ليرة</option></select>`;
+      const sbtn = (t, fn) => `<button onclick="${fn}" class="w-full mt-1 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold">${t}</button>`;
+      const card = (h, b) => `<div class="glass-panel rounded-2xl p-4"><h2 class="text-base font-extrabold text-amber-300 mb-3">${h}</h2>${b}</div>`;
+      const kpi = (t, b, c) => `<div class="glass-panel rounded-2xl p-3.5 border-r-4 ${c}"><div class="text-[11px] text-slate-400 font-bold">${t}</div>${b}</div>`;
+      const nextProj = used => PJL().find(x => !used.includes(x.id)) || PJL()[0];
+
+      function drawLines() {
+        const el = g('w-lines'); if (!el) return;
+        el.innerHTML = pl.map((l, i) => `<div class="rounded-xl bg-slate-950/60 border border-slate-800 p-2 space-y-1.5"><div class="flex gap-2"><select onchange="WS.ln(${i},'proj',this.value)" class="${inp} !py-2 flex-1 min-w-0">${projOpts(l.proj)}</select><input type="text" data-money autocomplete="off" inputmode="decimal" value="${l.amt === '' ? '' : mnyFmt(l.amt)}" placeholder="المبلغ" oninput="mnyInput(this);WS.ln(${i},'amt',mnyUnf(this.value))" class="${inp} !py-2 !w-32 tabular-nums">${pl.length > 1 ? `<button onclick="WS.rl(${i})" class="text-rose-300 px-1">✕</button>` : ''}</div><div id="w-inf${i}" class="text-[11px]"></div></div>`).join('');
+        pv();
+      }
+
+      function pv() {
+        const el = g('ws-pv'); if (!el) return;
+        if (mode === 'inv') {
+          const p = P(v('w-q')), a = +v('w-a'), no = v('w-no');
+          const dup = p && no && live(state.winv).some(i => i.party === p.id && i.no === no);
+          el.innerHTML = p && a > 0 ? `الاستحقاق: ${f(a, p.cur)}${dup ? '<br><span class="text-rose-300 font-bold">⚠️ يوجد فاتورة بنفس الرقم لهذه الجهة</span>' : ''}` : 'أدخل المبلغ';
+          return;
+        }
+        if (mode !== 'pay') {
+          const b = v('c-b'), a = +v('c-a'), r = +v('c-r');
+          if (!(a > 0)) { el.textContent = 'أدخل المبلغ'; return; }
+          let t = '';
+          if (mode === 'xfer') { t = r > 0 ? `يُحوَّل ${f(a, b)} ← ${f(b === 'USD' ? a * r : a / r, b === 'USD' ? 'SYP' : 'USD')}` : 'أدخل سعر الصرف'; if (devWarn(r)) t += `<br><span class="text-rose-300 font-bold">⚠️ ${devWarn(r)}</span>`; }
+          if (mode !== 'in' && box(b) < a) t += `<br><span class="text-rose-300 font-bold">⚠️ رصيد صندوق ${cn(b)} أقل من المبلغ (${f(box(b), b)})</span>`;
+          el.innerHTML = t;
+          return;
+        }
+        const p = P(v('w-q')); if (!p) { el.textContent = ''; return; }
+        const b = v('w-b'), diff = b !== p.cur, r = +v('w-r'), rw = g('w-rw'), isAdv = v('w-adv') === '1';
+        if (rw) rw.style.display = diff ? '' : 'none';
+        pl.forEach((l, i) => {
+          const slot = g('w-inf' + i); if (!slot) return;
+          const a = +l.amt || 0, bp = balP(p, l.proj);
+          if (isAdv) { slot.innerHTML = `<span class="text-amber-300">🤝 سلفة — تُسجَّل على ${escapeHTML(p.name)} وتُخصم من استحقاقه عند إضافة فاتورته</span>`; return; }
+          if (!(a > 0) || (diff && !(r > 0))) { slot.innerHTML = `<span class="text-slate-400">رصيد ${escapeHTML(p.name)} في هذا المحضر: ${f(bp, p.cur)}</span>`; return; }
+          const e = eq(p, b, a, r);
+          let t = `<span class="text-slate-300">تنقص الذمة ${f(e, p.cur)} · رصيده الحالي في المحضر ${f(bp, p.cur)}</span>`;
+          if (e > Math.max(bp, 0) + 0.005) {
+            const remBox = toBox(p, b, e - Math.max(bp, 0), r);
+            t += `<div class="text-amber-300 font-bold mt-1">⚠️ ${bp > 0 ? 'رصيد ' + escapeHTML(p.name) + ' في هذا المحضر ينتهي' : 'لا يوجد رصيد مستحق لـ ' + escapeHTML(p.name) + ' في هذا المحضر'} ويتبقى من الدفعة <b>${f(remBox, b)}</b>. وزّعه على محضر آخر أو اتركه دفعة مقدمة.</div><button onclick="WS.split(${i})" class="mt-1 px-3 py-1 rounded-lg bg-amber-500 text-slate-950 font-extrabold">نقل الباقي إلى محضر آخر</button>`;
+          }
+          slot.innerHTML = t;
+        });
+        const total = sum(pl, l => +l.amt || 0);
+        let t = total > 0 ? `${isAdv ? 'إجمالي السلفة' : 'إجمالي الدفعة'}: <b>${f(total, b)}</b> من صندوق ${cn(b)}` : 'أدخل المبلغ';
+        if (total > 0 && box(b) < total) t += `<br><span class="text-rose-300 font-bold">⚠️ رصيد صندوق ${cn(b)} أقل من المبلغ (${f(box(b), b)})</span>`;
+        if (diff && devWarn(r)) t += `<br><span class="text-rose-300 font-bold">⚠️ ${devWarn(r)}</span>`;
+        el.innerHTML = t;
+      }
+
+      function entryForm() {
+        const tabs = [['pay', '💵 دفعة'], ['inv', '🧾 فاتورة'], ['in', '⬇️ إيداع'], ['dir', '👤 سحب المدير'], ['xfer', '🔄 صرف']];
+        const tog = `<div class="flex gap-1.5 mb-3 overflow-x-auto">${tabs.map(t => `<button onclick="WS.mode('${t[0]}')" class="shrink-0 px-3 py-2 rounded-xl font-extrabold text-xs ${mode === t[0] ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 text-slate-300'}">${t[1]}</button>`).join('')}</div>`;
+        if ((mode === 'pay' || mode === 'inv') && !state.workshops.length) return card('تسجيل حركة', tog + '<div class="text-sm text-amber-300">أضف ورشة أو مورد أولًا من البطاقة أدناه.</div>');
+        const party = F('الورشة / المورد', `<select id="w-q" onchange="WS.pv()" class="${inp}">${partyOpts()}</select>`, 'col-span-2');
+        let body, title, act;
+        if (mode === 'pay') {
+          title = 'دفعة لورشة / مورد'; act = 'WS.pay()';
+          body = `<div class="grid grid-cols-2 gap-2.5">${F('التاريخ', dt('w-d'))}${F('الوقت (ساعة:دقيقة)', tm('w-t'))}${F('الدفع من صندوق', boxSel('w-b', 'WS.pv()'), 'col-span-2')}${party}${F('نوع الدفعة', `<select id="w-adv" onchange="WS.pv()" class="${inp}"><option value="0">دفعة على الحساب</option><option value="1">🤝 سلفة (حسابه لاحقًا)</option></select>`, 'col-span-2')}<div id="w-rw" class="col-span-2">${F('سعر الصرف (ل.س لكل 1$)', num('w-r'))}</div><div class="col-span-2"><label class="block text-xs font-bold text-slate-300 mb-1">المحضر والمبلغ (يمكن تقسيم الدفعة على عدة محاضر)</label><div id="w-lines" class="space-y-2"></div><button onclick="WS.al()" class="mt-2 text-xs font-bold text-amber-300 underline">+ إضافة سطر لمحضر آخر</button></div>${F('ملاحظة', `<input id="w-n" class="${inp}">`, 'col-span-2')}</div>`;
+        } else if (mode === 'inv') {
+          title = 'فاتورة / استحقاق'; act = 'WS.inv()';
+          body = `<div class="grid grid-cols-2 gap-2.5">${F('التاريخ', dt('w-d'))}${F('الوقت (ساعة:دقيقة)', tm('w-t'))}${F('المحضر', `<select id="w-j" class="${inp}">${projOpts(projIndex.active)}</select>`, 'col-span-2')}${party}${F('المبلغ (بعملة اتفاق الجهة)', num('w-a'))}${F('رقم الفاتورة', `<input id="w-no" oninput="WS.pv()" class="${inp}">`)}${F('الوصف', `<input id="w-n" class="${inp}">`, 'col-span-2')}</div>`;
+        } else {
+          title = { in: 'إيداع في الصندوق', dir: 'سحب خاص للمدير', xfer: 'تحويل صرف بين الصندوقين' }[mode]; act = 'WS.cash()';
+          body = `<div class="grid grid-cols-2 gap-2.5">${F('التاريخ', dt('c-d'))}${F('الوقت (ساعة:دقيقة)', tm('c-t'))}${F(mode === 'xfer' ? 'من صندوق' : 'الصندوق', boxSel('c-b', 'WS.pv()'))}${F('المبلغ', num('c-a'))}${mode === 'xfer' ? F('سعر الصرف (ل.س لكل 1$)', num('c-r'), 'col-span-2') : ''}${F('ملاحظة', `<input id="c-n" class="${inp}">`, 'col-span-2')}</div>`;
+        }
+        return card(title, tog + body + '<div id="ws-pv" class="text-xs bg-slate-950/70 rounded-xl p-3 mt-2 text-slate-300"></div>' + sbtn('حفظ', act));
+      }
+
+      function rows() {
+        const inP = x => lp === 'all' || (x.proj || 'p1') === lp;
+        const items = [], groups = {};
+        state.winv.filter(inP).forEach(x => items.push({ k: 'inv', x, d: x.date, t: x.time || '' }));
+        state.wpay.forEach(y => { const key = y.grp || y.id; (groups[key] = groups[key] || []).push(y); });
+        Object.values(groups).filter(ls => ls.some(inP)).forEach(ls => items.push({ k: 'pay', x: ls[0], ls, d: ls[0].date, t: ls[0].time || '' }));
+        state.wcash.forEach(x => items.push({ k: 'cash', x, d: x.date, t: x.time || '' }));
+        items.sort((a, b) => (b.d || '').localeCompare(a.d || '') || (b.t || '').localeCompare(a.t || ''));
+        return items.slice(0, 60).map(({ k, x, ls }) => {
+          const p = P(x.party), cur = p ? p.cur : 'USD';
+          let main, sub = x.date + (x.time ? ' · ' + fmtTime(x.time) : '');
+          if (k === 'inv') { main = `🧾 ${escapeHTML(p ? p.name : '؟')} — استحقاق <b class="text-amber-300">${f(x.amount, cur)}</b>`; sub += ` · ${escapeHTML(pn(x.proj))}` + (x.desc ? ' · ' + escapeHTML(x.desc) : '') + (x.no ? ' · فاتورة ' + escapeHTML(x.no) : ''); }
+          else if (k === 'pay') {
+            main = `${x.adv ? '🤝' : '💵'} ${escapeHTML(p ? p.name : '؟')} — ${x.adv ? 'سلفة' : 'دفع'} <b class="text-emerald-300">${f(sum(ls, y => y.paid), x.box)}</b>`;
+            sub += ' · ' + ls.map(y => `${escapeHTML(pn(y.proj))}: ${f(y.paid, y.box)} (${f(y.eq, cur)})`).join(' + ') + (x.rate ? ` · سعر ${x.rate}` : '') + (x.note ? ' · ' + escapeHTML(x.note) : '');
+          } else { main = (x.kind === 'in' ? '⬇️ إيداع' : x.kind === 'dir' ? '👤 سحب خاص للمدير' : '🔄 تحويل صرف') + ` — <b>${f(x.amount, x.box)}</b>${x.kind === 'xfer' ? ' ← ' + f(x.toAmt, x.to) : ''}`; sub += x.note ? ' · ' + escapeHTML(x.note) : ''; }
+          const vo = voiding && voiding.id === x.id;
+          return `<div class="glass-panel rounded-xl p-3 text-xs ${x.void ? 'opacity-60' : ''}"><div class="flex justify-between gap-2"><div class="${x.void ? 'line-through' : ''}">${main}</div>${x.void ? '' : `<button onclick="WS.v('${k}','${x.id}')" class="text-rose-300 underline shrink-0">إلغاء</button>`}</div><div class="text-slate-400 mt-0.5">${sub}</div>${x.void ? `<div class="text-rose-300 mt-1">ملغاة: ${escapeHTML(x.reason)}</div>` : ''}${vo ? `<div class="flex gap-2 mt-2"><input id="ws-vr" placeholder="سبب الإلغاء (إلزامي)" class="${inp} !py-1.5"><button onclick="WS.vok()" class="px-3 rounded-xl bg-rose-600 font-bold">تأكيد</button><button onclick="WS.vno()" class="px-3 rounded-xl bg-slate-700 font-bold">رجوع</button></div>` : ''}</div>`;
+        }).join('') || '<div class="text-xs text-slate-400">لا توجد حركات بعد</div>';
+      }
+
+      function render() {
+        ensure();
+        const root = g('ws-root'); if (!root) return;
+        if (!pl) pl = [{ proj: projIndex.active, amt: '' }];
+        const debt = c => sum(state.workshops.filter(p => p.cur === c), p => Math.max(bal(p), 0));
+        const dirs = c => sum(live(state.wcash).filter(m => m.kind === 'dir' && m.box === c), m => m.amount);
+        const k2 = fn => ['USD', 'SYP'].map(c => `<div class="text-base font-black tabular-nums mt-1">${f(fn(c), c)}</div>`).join('');
+        const kp = `<div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5">${kpi('صندوق الدولار', `<div class="text-xl font-black tabular-nums mt-1">${f(box('USD'), 'USD')}</div>`, 'border-r-emerald-500')}${kpi('صندوق الليرة', `<div class="text-xl font-black tabular-nums mt-1">${f(box('SYP'), 'SYP')}</div>`, 'border-r-emerald-500')}${kpi('ذمم الورشات والموردين', k2(debt), 'border-r-rose-500')}${kpi('سحوبات المدير', k2(dirs), 'border-r-purple-500')}</div>`;
+        const addW = `<details class="glass-panel rounded-2xl p-4"><summary class="font-extrabold text-amber-300 cursor-pointer">➕ إضافة ورشة / مورد مواد</summary><div class="grid grid-cols-2 gap-2.5 mt-3">${F('الاسم', `<input id="ws-n" class="${inp}" placeholder="نجار باطون / مركز مواد بناء...">`, 'col-span-2')}${F('النوع', `<select id="ws-k" class="${inp}"><option value="w">ورشة</option><option value="s">مورد / مركز مواد</option></select>`)}${F('عملة الاتفاق', `<select id="ws-c" class="${inp}"><option value="USD">دولار $</option><option value="SYP">ليرة سورية</option></select>`)}</div>${sbtn('إضافة', 'WS.addW()')}</details>`;
+        const flt = `<select onchange="WS.lp(this.value)" class="${inp} !py-1.5 mb-3"><option value="all">كل المحاضر</option>${PJL().map(p => `<option value="${p.id}" ${lp === p.id ? 'selected' : ''}>${escapeHTML(p.name || 'بدون اسم')}</option>`).join('')}</select>`;
+        root.innerHTML = `<div class="space-y-4">${kp}${entryForm()}${addW}${card('سجل الحركات', flt + `<div class="space-y-2">${rows()}</div>`)}</div>`;
+        if (mode === 'pay' && state.workshops.length) drawLines(); else pv();
+      }
+
+      return {
+        render, pv, bal, balP, box, f, eq,
+        mode(m) { mode = m; ack = false; render(); },
+        lp(x) { lp = x; render(); },
+        ln(i, k, val) { pl[i][k] = val; if (k === 'amt') ack = false; pv(); },
+        rl(i) { pl.splice(i, 1); drawLines(); },
+        al() { pl.push({ proj: nextProj(pl.map(l => l.proj)).id, amt: '' }); drawLines(); },
+        split(i) {
+          const p = P(v('w-q')), b = v('w-b'), r = +v('w-r'), l = pl[i];
+          if (!p || !l) return;
+          if (PJL().length < 2) return showToast('أضف محضرًا آخر أولًا من زر «المحاضر»', 'warn');
+          const a = +l.amt || 0, e = eq(p, b, a, r), bp = Math.max(balP(p, l.proj), 0);
+          const remBox = toBox(p, b, r2(e - bp), r);
+          l.amt = a - remBox > 0.005 ? r2(a - remBox) : '';
+          pl.splice(i + 1, 0, { proj: nextProj(pl.map(x => x.proj)).id, amt: remBox });
+          drawLines();
+        },
+        payTo(id) { mode = 'pay'; switchMainTab('workshops'); const q = g('w-q'); if (q) { q.value = id; pv(); } },
+        addW() {
+          ensure(); const n = v('ws-n'); if (!n) return showToast('اكتب الاسم', 'warn');
+          if (state.workshops.some(p => p.name === n)) return showToast('الاسم موجود', 'warn');
+          state.workshops.push({ id: uid(), name: n, cur: v('ws-c'), kind: v('ws-k') }); done('تمت الإضافة', 'إضافة جهة: ' + n);
+        },
+        inv() {
+          ensure(); const p = P(v('w-q')), a = +v('w-a'), d = v('w-d'), j = v('w-j');
+          if (!p || !(a > 0) || !d || !j) return showToast('أكمل التاريخ والمبلغ', 'warn');
+          state.winv.push({ id: uid(), proj: j, date: d, party: p.id, amount: r2(a), desc: v('w-n'), no: v('w-no'), time: v('w-t') || nowHM() });
+          done('تم الحفظ', `استحقاق ${f(a, p.cur)} — ${p.name} — ${pn(j)}`);
+        },
+        pay() {
+          ensure(); const p = P(v('w-q')), b = v('w-b'), r = +v('w-r'), d = v('w-d'), diff = p && b !== p.cur, isAdv = v('w-adv') === '1';
+          const ls = pl.filter(l => +l.amt > 0);
+          if (!p || !ls.length || !d || (diff && !(r > 0))) return showToast('أكمل المبلغ' + (diff ? ' وسعر الصرف' : ''), 'warn');
+          /* لا يُسمح بدفع أكثر من المستحق على المحضر: نخفّض الدفعة إلى المستحق ونحوّل الباقي لمحضر آخر ليؤكده المستخدم */
+          if (!ack && !isAdv) for (let i = 0; i < pl.length; i++) {
+            const l = pl[i], a = +l.amt || 0; if (!(a > 0)) continue;
+            const e = eq(p, b, a, r), bp = Math.max(balP(p, l.proj), 0);
+            if (e > bp + 0.005) {
+              const remBox = toBox(p, b, r2(e - bp), r), dueBox = Math.max(r2(a - remBox), 0);
+              const msg = `المستحق على «${pn(l.proj)}» ${f(bp, p.cur)} فقط — خُفّضت الدفعة إلى ${f(dueBox, b)} وبقي ${f(remBox, b)}`;
+              ack = true;
+              if (PJL().length < 2) { l.amt = dueBox > 0.005 ? dueBox : ''; drawLines(); return showToast(msg + '. أضف محضرًا آخر لتحويل الباقي إليه', 'warn'); }
+              WS.split(i); return showToast(msg + '، وضعته في سطر محضر آخر — راجعه ثم اضغط حفظ', 'warn');
+            }
+          }
+          const grp = uid();
+          ls.forEach(l => state.wpay.push({ id: uid(), grp, proj: l.proj, date: d, party: p.id, box: b, paid: r2(+l.amt), rate: diff ? r : 0, eq: eq(p, b, +l.amt, r), note: v('w-n'), time: v('w-t') || nowHM(), adv: isAdv }));
+          if (diff) state.wlastRate = r;
+          pl = null; ack = false;
+          done((isAdv ? 'تم حفظ السلفة' : 'تم حفظ الدفعة') + (ls.length > 1 ? ` (موزعة على ${ls.length} محاضر)` : ''), `${isAdv ? 'سلفة' : 'دفعة'} ${f(sum(ls, l => +l.amt), b)} — ${p.name} ← ` + ls.map(l => pn(l.proj)).join('، '));
+        },
+        cash() {
+          ensure(); const k = mode, b = v('c-b'), a = +v('c-a'), r = +v('c-r'), d = v('c-d');
+          if (!(a > 0) || !d) return showToast('أكمل المبلغ', 'warn');
+          if (k === 'xfer' && !(r > 0)) return showToast('أدخل سعر الصرف', 'warn');
+          const to = b === 'USD' ? 'SYP' : 'USD', toAmt = k === 'xfer' ? r2(b === 'USD' ? a * r : a / r) : 0;
+          state.wcash.push({ id: uid(), date: d, kind: k, box: b, amount: r2(a), to: k === 'xfer' ? to : '', toAmt, rate: k === 'xfer' ? r : 0, note: v('c-n'), time: v('c-t') || nowHM() });
+          if (k === 'xfer') state.wlastRate = r;
+          done(k !== 'in' && box(b) < 0 ? 'تم الحفظ — تنبيه: رصيد الصندوق صار بالسالب' : 'تم الحفظ', `حركة صندوق (${k}) ${f(a, b)}`);
+        },
+        v(k, id) { voiding = { k, id }; render(); setTimeout(() => { const e = g('ws-vr'); if (e) e.focus(); }, 30); },
+        vno() { voiding = null; render(); },
+        vok() {
+          const r = v('ws-vr'); if (!r) return showToast('اكتب سبب الإلغاء', 'warn');
+          const arr = { inv: state.winv, pay: state.wpay, cash: state.wcash }[voiding.k];
+          const first = arr.find(i => i.id === voiding.id);
+          const hit = first ? (voiding.k === 'pay' && first.grp ? arr.filter(i => i.grp === first.grp) : [first]) : [];
+          hit.forEach(x => { x.void = true; x.reason = r; x.voidAt = new Date().toISOString(); });
+          voiding = null; done('تم الإلغاء', 'إلغاء سجل — السبب: ' + r);
+        },
+      };
+    })(G, saveG);
+
+    /* ===== صفحات الورشات والموردين (كل جهة: ماذا قبضت على كل محضر) ===== */
+    const WK = (() => {
+      const g = id => document.getElementById(id);
+      const live = a => (a || []).filter(x => !x.void);
+      const sum = (a, fn) => Math.round(a.reduce((t, x) => t + fn(x), 0) * 100) / 100;
+      const f = (n, c) => WS.f(n, c);
+      const pn = id => { const p = projIndex.list.find(x => x.id === (id || 'p1')); return p && p.name ? p.name : '—'; };
+      return {
+        render() {
+          const root = g('wk-root'); if (!root) return;
+          if (!G.workshops.length) { root.innerHTML = '<div class="glass-panel rounded-2xl p-4 text-sm text-amber-300">لا توجد ورشات أو موردون بعد. أضفهم من تبويب «الصندوق والدفعات».</div>'; return; }
+          root.innerHTML = '<div class="space-y-3">' + G.workshops.map(p => {
+            const b = WS.bal(p);
+            const rows = projIndex.list.map(pj => {
+              const inv = sum(live(G.winv).filter(i => i.party === p.id && (i.proj || 'p1') === pj.id), i => i.amount);
+              const pays = live(G.wpay).filter(y => y.party === p.id && (y.proj || 'p1') === pj.id);
+              if (!inv && !pays.length) return '';
+              const eqs = sum(pays, y => y.eq), act = ['USD', 'SYP'].map(c => [c, sum(pays.filter(y => y.box === c), y => y.paid)]).filter(x => x[1] > 0).map(x => f(x[1], x[0])).join(' + ');
+              const rem = Math.round((inv - eqs) * 100) / 100;
+              return `<div class="rounded-xl bg-slate-950/60 border border-slate-800 p-2.5 text-xs"><div class="font-extrabold text-sm mb-1">${escapeHTML(pj.name || 'بدون اسم')}</div><div class="grid grid-cols-3 gap-1 text-center"><div><div class="text-slate-400">استحقاق</div><div class="font-black tabular-nums">${f(inv, p.cur)}</div></div><div><div class="text-slate-400">قبض</div><div class="font-black text-emerald-300 tabular-nums">${f(eqs, p.cur)}</div></div><div><div class="text-slate-400">المتبقي</div><div class="font-black tabular-nums ${rem > 0 ? 'text-rose-300' : 'text-emerald-300'}">${f(rem, p.cur)}</div></div></div>${act ? `<div class="text-slate-400 mt-1">المدفوع فعليًا: ${act}</div>` : ''}</div>`;
+            }).join('');
+            return `<details class="glass-panel rounded-2xl p-4"><summary class="cursor-pointer flex justify-between items-center gap-2"><span class="font-extrabold">${p.kind === 's' ? '🏪' : '👷'} ${escapeHTML(p.name)} <span class="text-[11px] text-slate-400">(اتفاق بـ${p.cur === 'USD' ? 'الدولار' : 'الليرة'})</span></span><span class="font-black tabular-nums ${b > 0 ? 'text-rose-300' : 'text-emerald-300'}">${f(b, p.cur)}</span></summary><div class="space-y-2 mt-3">${rows || '<div class="text-xs text-slate-400">لا حركات بعد</div>'}<div class="flex gap-2 pt-1"><button onclick="WS.payTo('${p.id}')" class="flex-1 py-2 rounded-xl bg-emerald-600 font-extrabold text-xs">💵 دفعة جديدة</button><button onclick="HM.stmt('${p.id}')" class="flex-1 py-2 rounded-xl bg-slate-700 font-extrabold text-xs">📄 كشف حساب</button></div></div></details>`;
+          }).join('') + '</div>';
+        },
+      };
+    })();
+
+    /* ===== صفحات المحاضر (كل محضر: كم صُرف عليه ورشات ومصاريف) ===== */
+    const PR = (() => {
+      const g = id => document.getElementById(id);
+      const live = a => (a || []).filter(x => !x.void);
+      const sum = (a, fn) => Math.round(a.reduce((t, x) => t + fn(x), 0) * 100) / 100;
+      const f = (n, c) => WS.f(n, c);
+      function oldPurch(pid) {
+        try {
+          const arr = pid === projIndex.active ? state.purchases : JSON.parse(localStorage.getItem(projKey(pid)) || '{}').purchases;
+          return sum(arr || [], p => +p.total || 0);
+        } catch (e) { return 0; }
+      }
+      return {
+        render() {
+          const root = g('pr-root'); if (!root) return;
+          root.innerHTML = '<div class="space-y-3">' + projIndex.list.map(pj => {
+            const id = pj.id, isA = id === projIndex.active;
+            const pays = live(G.wpay).filter(y => (y.proj || 'p1') === id), invs = live(G.winv).filter(i => (i.proj || 'p1') === id);
+            const curOf = pid => { const w = G.workshops.find(x => x.id === pid); return w ? w.cur : 'USD'; };
+            const eqBy = c => sum(pays.filter(y => curOf(y.party) === c), y => y.eq);
+            const actBy = c => sum(pays.filter(y => y.box === c), y => y.paid);
+            const invBy = c => sum(invs.filter(i => curOf(i.party) === c), i => i.amount);
+            const line = (t, fn) => `<div class="flex justify-between gap-2 text-xs"><span class="text-slate-400">${t}</span><span class="font-black tabular-nums text-left">${fn('USD')}<br>${fn('SYP')}</span></div>`;
+            const parties = G.workshops.map(p => {
+              const ps = pays.filter(y => y.party === p.id), iv = sum(invs.filter(i => i.party === p.id), i => i.amount);
+              if (!ps.length && !iv) return '';
+              const e = sum(ps, y => y.eq), act = ['USD', 'SYP'].map(c => [c, sum(ps.filter(y => y.box === c), y => y.paid)]).filter(x => x[1] > 0).map(x => f(x[1], x[0])).join(' + ');
+              return `<div class="flex justify-between gap-2 text-xs border-t border-slate-800 pt-1.5"><span>${p.kind === 's' ? '🏪' : '👷'} ${escapeHTML(p.name)}</span><span class="text-left tabular-nums"><b class="text-emerald-300">${f(e, p.cur)}</b>${act ? `<div class="text-slate-400">${act}</div>` : ''}<div class="text-slate-400">المتبقي ${f(iv - e, p.cur)}</div></span></div>`;
+            }).join('');
+            return `<details class="glass-panel rounded-2xl p-4" ${isA ? 'open' : ''}><summary class="cursor-pointer font-extrabold flex justify-between gap-2"><span>🏗️ ${escapeHTML(pj.name || 'بدون اسم')}${isA ? ' <span class="text-[11px] text-amber-300">(المفتوح)</span>' : ''}</span></summary><div class="space-y-2 mt-3">${line('الصرف على الورشات والموردين (بعملة الاتفاق)', c => f(eqBy(c), c))}${line('المدفوع فعليًا من الصندوق', c => f(actBy(c), c))}${line('استحقاقات مسجلة', c => f(invBy(c), c))}<div class="flex justify-between text-xs"><span class="text-slate-400">مشتريات ومصاريف (النظام القديم)</span><span class="font-black">${formatMoney(oldPurch(id))}</span></div>${parties || '<div class="text-xs text-slate-400">لا حركات على هذا المحضر بعد</div>'}${isA ? '' : `<button onclick="PJ.go('${id}')" class="w-full py-2 rounded-xl bg-sky-600 font-extrabold text-xs mt-1">فتح هذا المحضر</button>`}</div></details>`;
+          }).join('') + '</div>';
+        },
+      };
+    })();
+
+    /* ===== مخططات المحاضر: قراءة صورة المخطط وبناء الوحدات تلقائيًا ===== */
+    const PL = (() => {
+      const g = id => document.getElementById(id);
+      let cur = null, draft = null, run = 0;
+      const TY = { shop: 'محل', apartment: 'شقة', office: 'مكتب', service: 'خدمات' };
+      const inp = 'w-full rounded-xl bg-slate-900 border border-slate-700 focus:border-amber-400 focus:outline-none px-3 py-2.5 text-slate-100';
+      const PROMPT = `You are reading an architectural floor plan image (labels are probably Arabic). Identify every separate closed region: sellable units (shops, apartments, offices) and non-sellable areas (stairs, elevator, corridor, shaft). For each return: "name" (the exact label written on the plan, in the original language; if none, use a short Arabic name like "محل 1" or "شقة 1"), "type" (one of shop, apartment, office, service), "area" (a number in square meters ONLY if a number is printed inside or next to the unit, otherwise null; never invent or compute it), and "poly" (the outline vertices as [x,y] pairs, where x runs 0 to 1000 across the full image width and y runs 0 to 1000 across the full image height; use as few vertices as needed, 4 for a rectangle; adjacent units must share edges and not overlap). Return ONLY JSON like {"units":[{"name":"...","type":"shop","area":33.5,"poly":[[0,0],[100,0],[100,80],[0,80]]}]}. If the image is not a floor plan return {"units":[]}.`;
+      const ensure = () => { if (!Array.isArray(state.plans)) state.plans = []; };
+      const clamp = n => Math.max(0, Math.min(1000, +n));
+      const bbox = poly => { const xs = poly.map(p => p[0]), ys = poly.map(p => p[1]); return { x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) }; };
+      const pts = (poly, sy) => poly.map(p => `${p[0]},${Math.round(p[1] * sy)}`).join(' ');
+      function clean(d) {
+        const out = [];
+        (d && Array.isArray(d.units) ? d.units : []).slice(0, 60).forEach((u, i) => {
+          if (!u || !Array.isArray(u.poly)) return;
+          const poly = u.poly.filter(p => Array.isArray(p) && isFinite(p[0]) && isFinite(p[1])).map(p => [Math.round(clamp(p[0])), Math.round(clamp(p[1]))]);
+          if (poly.length < 3) return;
+          const type = ['shop', 'apartment', 'office', 'service'].includes(u.type) ? u.type : 'shop';
+          const area = u.area != null && isFinite(u.area) && +u.area > 0 ? Math.round(+u.area * 100) / 100 : '';
+          out.push({ name: String(u.name || (TY[type] + ' ' + (i + 1))).slice(0, 60), type, area, poly });
+        });
+        return out;
+      }
+      function s1(msg) {
+        g('pl-box').innerHTML = `<div class="flex justify-between items-center mb-3"><h2 class="text-base font-extrabold text-amber-300">📐 إضافة مخطط من صورة</h2><button onclick="PL.close()" class="text-slate-400 text-lg px-2">✕</button></div><div class="space-y-3 text-sm"><div><label class="block text-xs font-bold text-slate-300 mb-1">صورة المخطط (JPG / PNG)</label><input id="pl-file" type="file" accept="image/*" class="${inp}"></div><div class="grid grid-cols-2 gap-2.5"><div><label class="block text-xs font-bold text-slate-300 mb-1">اسم المخطط</label><input id="pl-name" value="الطابق الأرضي" class="${inp}"></div><div><label class="block text-xs font-bold text-slate-300 mb-1">رقم الطابق</label><input id="pl-floor" type="number" value="0" class="${inp}"></div></div><p class="text-[11px] text-slate-400">تُرسل الصورة إلى Claude لقراءتها وتستهلك من استخدام حسابك. ثم تراجع الوحدات وتصححها قبل الحفظ.</p><div id="pl-msg" class="text-xs text-amber-300">${msg || ''}</div><button id="pl-go" onclick="PL.read()" class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold">اقرأ المخطط وابنِه تلقائيًا</button></div>`;
+      }
+      function collect() {
+        if (!draft) return;
+        if (g('pl-pn')) { draft.pname = g('pl-pn').value.trim(); const f = parseInt(g('pl-pf').value, 10); draft.pfloor = isNaN(f) ? 0 : f; }
+        draft.units.forEach((u, i) => {
+          if (!g('pl-n' + i)) return;
+          u.name = g('pl-n' + i).value; u.type = g('pl-t' + i).value; u.area = g('pl-a' + i).value;
+        });
+      }
+      function s2() {
+        const d = draft, sy = d.h / 1000;
+        const overlay = `<div class="relative rounded-xl overflow-hidden border border-slate-700"><img src="${d.url}" class="w-full block opacity-60"><svg viewBox="0 0 1000 ${d.h}" class="absolute inset-0 w-full h-full">` + d.units.map((u, i) => { const b = bbox(u.poly); return `<polygon points="${pts(u.poly, sy)}" fill="${u.type === 'service' ? 'rgba(148,163,184,.25)' : 'rgba(56,189,248,.25)'}" stroke="#fbbf24" stroke-width="3"/><text x="${(b.x0 + b.x1) / 2}" y="${Math.round((b.y0 + b.y1) / 2 * sy)}" text-anchor="middle" fill="#fff" stroke="#000" stroke-width="1" font-size="32" font-weight="800">${i + 1}</text>`; }).join('') + `</svg></div>`;
+        const rows = d.units.map((u, i) => `<div class="flex items-center gap-1.5"><span class="w-5 text-center text-xs text-amber-300 font-bold">${i + 1}</span><input id="pl-n${i}" value="${escapeHTML(u.name)}" class="${inp} !py-1.5 flex-1 min-w-0"><select id="pl-t${i}" class="${inp} !py-1.5 !w-[84px]">${Object.keys(TY).map(k => `<option value="${k}" ${u.type === k ? 'selected' : ''}>${TY[k]}</option>`).join('')}</select><input id="pl-a${i}" type="number" step="any" value="${u.area}" placeholder="م²" class="${inp} !py-1.5 !w-[72px]"><button onclick="PL.rm(${i})" class="text-rose-300 px-1">✕</button></div>`).join('');
+        g('pl-box').innerHTML = `<div class="flex justify-between items-center mb-3"><h2 class="text-base font-extrabold text-amber-300">راجع الوحدات المستخرجة (${d.units.length})</h2><button onclick="PL.close()" class="text-slate-400 text-lg px-2">✕</button></div><div class="space-y-3 text-sm">${overlay}<p class="text-[11px] text-rose-300">القراءة تقريبية. قارن الأشكال بالصورة، وراجع الأسماء والمساحات والنوع، واحذف الخطأ. المساحات تُقرأ من النص المكتوب فقط.</p><div class="grid grid-cols-3 gap-2"><div class="col-span-2"><label class="block text-xs font-bold text-slate-300 mb-1">اسم المخطط</label><input id="pl-pn" value="${escapeHTML(d.pname)}" class="${inp}"></div><div><label class="block text-xs font-bold text-slate-300 mb-1">الطابق</label><input id="pl-pf" type="number" value="${d.pfloor}" class="${inp}"></div></div><div class="space-y-1.5">${rows}</div><div class="flex gap-2"><button onclick="PL.save()" class="flex-1 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold">حفظ المخطط</button><button onclick="PL.again()" class="px-4 rounded-xl bg-slate-800 font-bold">رجوع</button></div></div>`;
+      }
+      function draw(svg) {
+        ensure();
+        const pills = g('res-floor-pills'), plans = state.plans;
+        if (!plans.length) {
+          pills.classList.add('hidden'); svg.setAttribute('viewBox', '0 0 420 260');
+          svg.innerHTML = '<text x="210" y="120" text-anchor="middle" fill="#94a3b8" font-size="15" font-weight="700">لا يوجد مخطط لهذا المحضر بعد</text><text x="210" y="150" text-anchor="middle" fill="#fbbf24" font-size="13">اضغط «➕ إضافة مخطط من صورة»</text>';
+          return;
+        }
+        if (!plans.some(p => p.id === cur)) cur = plans[0].id;
+        pills.classList.remove('hidden');
+        pills.innerHTML = plans.map(p => {
+          const us = state.units.filter(u => u.plan === p.id), sold = us.filter(u => u.sale).length, a = p.id === cur;
+          return `<button onclick="PL.pick('${p.id}')" class="py-1.5 px-2 rounded-xl text-xs font-bold border transition flex flex-col items-center ${a ? 'bg-amber-500 text-slate-950 border-amber-300 shadow' : 'bg-slate-900 text-slate-200 border-slate-700 hover:bg-slate-800'}"><span>${escapeHTML(p.name)}</span><span class="text-[10px] ${a ? 'text-slate-900 font-extrabold' : 'text-emerald-400'}">${sold}/${us.length} مباع</span></button>`;
+        }).join('');
+        const p = plans.find(x => x.id === cur), sy = p.h / 1000;
+        svg.setAttribute('viewBox', `0 0 1000 ${p.h + 40}`);
+        const decor = (p.decor || []).map(d => { const b = bbox(d.poly); return `<polygon points="${pts(d.poly, sy)}" fill="rgba(71,85,105,0.35)" stroke="#64748b" stroke-width="2"/><text x="${(b.x0 + b.x1) / 2}" y="${Math.round((b.y0 + b.y1) / 2 * sy)}" text-anchor="middle" fill="#94a3b8" font-size="16">${escapeHTML(d.name)}</text>`; }).join('');
+        const us = state.units.filter(u => u.plan === p.id && u.poly).map(u => {
+          const b = bbox(u.poly), c = getUnitColors(u.id), cx = (b.x0 + b.x1) / 2, cy = (b.y0 + b.y1) / 2 * sy;
+          const fs = Math.max(11, Math.min(26, Math.min(b.x1 - b.x0, (b.y1 - b.y0) * sy) / 4.5));
+          return `<g onclick="selectUnit('${u.id}')" class="unit-shape ${selectedUnitId === u.id ? 'unit-selected' : ''}"><polygon points="${pts(u.poly, sy)}" fill="${c.fill}" stroke="${c.stroke}" stroke-width="3"/><text x="${cx}" y="${Math.round(cy - fs * 0.3)}" text-anchor="middle" fill="#fff" font-size="${fs}" font-weight="800">${escapeHTML(u.name)}</text>${u.area ? `<text x="${cx}" y="${Math.round(cy + fs * 0.9)}" text-anchor="middle" fill="#bae6fd" font-size="${fs * 0.8}">${u.area} م²</text>` : ''}${c.statusText ? `<text x="${cx}" y="${Math.round(cy + fs * 1.9)}" text-anchor="middle" fill="#fde68a" font-size="${fs * 0.7}" font-weight="800">${c.statusText}</text>` : ''}</g>`;
+        }).join('');
+        svg.innerHTML = decor + us + `<text x="500" y="${p.h + 28}" text-anchor="middle" fill="#94a3b8" font-size="20" font-weight="700">${escapeHTML(p.name)}</text>`;
+      }
+      return {
+        cur: () => cur,
+        draw,
+        hideTemplate() { const has = state.units.some(u => u.id === 'shop_1'); ['ground', 'residential'].forEach(v => { const b = g('plan-btn-' + v); if (b) b.classList.toggle('hidden', !has); }); },
+        sync() { const has = state.units.some(u => u.id === 'shop_1'); if (!has && (unitsPlanView === 'ground' || unitsPlanView === 'residential')) setUnitsPlanView('custom'); PL.hideTemplate(); },
+        pick(id) { cur = id; const first = state.units.find(u => u.plan === id); selectedUnitId = first ? first.id : null; renderBlueprintAndInspector(); },
+        focus(id) { cur = id; setUnitsPlanView('custom'); },
+        open() { draft = null; run++; s1(''); g('pl-modal').classList.remove('hidden'); },
+        close() { run++; draft = null; g('pl-modal').classList.add('hidden'); },
+        again() { draft = null; s1(''); },
+        rm(i) { collect(); draft.units.splice(i, 1); s2(); },
+        async read() {
+          const f = g('pl-file').files[0], name = g('pl-name').value.trim(), fl = parseInt(g('pl-floor').value, 10);
+          const msg = t => { g('pl-msg').textContent = t; };
+          if (!f) return msg('اختر صورة المخطط أولًا');
+          let sample = null;
+          try { sample = window.claude ? await window.claude.use('sample') : null; } catch (e) { }
+          if (!sample) return msg('القراءة التلقائية غير متاحة هنا. افتح الرابط من حسابك في Claude.');
+          const lim = await sample.limits().catch(() => null);
+          if (!lim || !lim.images) return msg('إرسال الصور غير متاح في هذا العرض.');
+          const my = ++run; g('pl-go').disabled = true; msg('جارٍ قراءة المخطط... قد يستغرق حتى دقيقة ⏳');
+          try {
+            const url = await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(f); });
+            const im = new Image(); await new Promise((ok, no) => { im.onload = ok; im.onerror = no; im.src = url; });
+            const h = Math.max(300, Math.min(2500, Math.round(1000 * im.naturalHeight / im.naturalWidth)));
+            const out = await sample.json(PROMPT, { images: [f], modelTier: 'default', cache: false });
+            if (my !== run) return;
+            const units = clean(out);
+            if (!units.length) { g('pl-go').disabled = false; return msg('لم أتمكن من استخراج وحدات من هذه الصورة. جرّب صورة أوضح.'); }
+            draft = { url, h, pname: name || 'مخطط', pfloor: isNaN(fl) ? 0 : fl, units };
+            s2();
+          } catch (e) {
+            if (my !== run) return;
+            g('pl-go').disabled = false;
+            const c = e && e.code;
+            msg(c === 'not_granted' ? 'لم توافق على استخدام Claude لهذه الصفحة.' : c === 'rate_limited' ? 'محاولات كثيرة، انتظر قليلًا ثم أعد.' : c === 'image_rejected' ? 'الصورة غير مقبولة (النوع أو الحجم). جرّب JPG أو PNG أصغر.' : 'تعذّرت القراءة. حاول مرة أخرى.');
+          }
+        },
+        save() {
+          collect(); ensure();
+          const sell = draft.units.filter(u => u.type !== 'service' && String(u.name).trim());
+          if (!sell.length) return showToast('لا توجد وحدات للحفظ', 'warn');
+          const pid = 'pl' + Date.now().toString(36);
+          state.plans.push({ id: pid, name: draft.pname || 'مخطط', floor: draft.pfloor, h: draft.h, decor: draft.units.filter(u => u.type === 'service').map(u => ({ name: String(u.name), poly: u.poly })) });
+          let k = 0;
+          draft.units.forEach(u => {
+            if (u.type === 'service' || !String(u.name).trim()) return;
+            k++;
+            state.units.push({ id: `c_${pid}_${k}`, code: `c${k}`, name: String(u.name).trim(), floor: draft.pfloor, type: u.type, area: u.area === '' ? 0 : (+u.area || 0), layout: '', guidePrice: 0, sale: null, plan: pid, poly: u.poly });
+          });
+          cur = pid; saveState(); PL.close();
+          unitsPlanView = 'custom'; switchMainTab('units'); setUnitsPlanView('custom'); renderKPIsAndHeader();
+          showToast(`تم بناء المخطط (${k} وحدة) ✓`, 'success');
+        },
+      };
+    })();
+
+    /* ===== الشاشة الرئيسية (أزرار سريعة + بطاقات أرصدة) + كشف حساب + الحركة اليومية ===== */
+    const HM = (() => {
+      const g = id => document.getElementById(id);
+      const TK = 'albaraa_home_theme';
+      let theme = 'light', lastPrint = null;
+      try { theme = localStorage.getItem(TK) === 'dark' ? 'dark' : 'light'; } catch (e) { }
+      const r2 = n => Math.round((+n + Number.EPSILON) * 100) / 100;
+      const fm = (n, c) => WS.f(n, c);
+      const live = a => (a || []).filter(x => !x.void);
+      const sum = (a, fn) => r2(a.reduce((t, x) => t + fn(x), 0));
+      const inP = x => (x.proj || 'p1') === projIndex.active;
+      const pname = id => { const p = projIndex.list.find(x => x.id === (id || 'p1')); return p && p.name ? p.name : '—'; };
+      const wname = id => { const w = G.workshops.find(x => x.id === id); return w ? w.name : '؟'; };
+      const wcur = id => { const w = G.workshops.find(x => x.id === id); return w ? w.cur : 'USD'; };
+      const M = html => { g('hm-box').innerHTML = `<div class="flex justify-end mb-1"><button onclick="HM.close()" class="text-slate-400 text-lg px-2">✕</button></div>` + html; g('hm-modal').classList.remove('hidden'); };
+      const B = [['دفعة جديدة', 0, 'pay'], ['فاتورة / استحقاق', 0, 'inv'], ['حركة صندوق', 0, 'cash'], ['كشف حساب ورشة', 1, 'stmt'], ['الحركة اليومية', 1, 'daily'], ['سحوبات المدير', 1, 'dir'], ['صرف عملات', 0, 'xfer'], ['المشتريات', 0, 'purchases'], ['المخطط والمبيعات', 0, 'units']];
+      const card = (ic, t, v, tab) => `<button onclick="HM.go('${tab}')" class="hm-card"><div class="hm-ic">${ic}</div><div class="hm-ct">${t}</div>${v}</button>`;
+      const one = (n, c) => `<div class="hm-cv ${n < 0 ? 'n' : 'p'}">${fm(n, c)}</div>`;
+      const two = (fn, bad) => ['USD', 'SYP'].map(c => { const n = fn(c); return `<div class="hm-cv ${n > 0 && bad ? 'n' : n > 0 ? 'p' : 's'}">${fm(n, c)}</div>`; }).join('');
+      function openCash(kind) { switchMainTab('workshops'); WS.mode(kind); window.scrollTo(0, 0); }
+      function stmtHtml(p, scope) {
+        const ok = x => scope === 'all' || (x.proj || 'p1') === scope, ev = [];
+        live(G.winv).filter(i => i.party === p.id && ok(i)).forEach(i => ev.push({ d: i.date, o: 0, t: 'استحقاق' + (i.desc ? ' — ' + i.desc : '') + (i.no ? ' (فاتورة ' + i.no + ')' : ''), dr: i.amount, cr: 0, pj: i.proj, tm: i.time || '' }));
+        live(G.wpay).filter(y => y.party === p.id && ok(y)).forEach(y => ev.push({ d: y.date, o: 1, t: (y.adv ? 'سلفة ' : 'دفعة ') + fm(y.paid, y.box) + (y.rate ? ' بسعر ' + y.rate : '') + (y.note ? ' — ' + y.note : ''), dr: 0, cr: y.eq, pj: y.proj, tm: y.time || '' }));
+        ev.sort((a, b) => (a.d || '').localeCompare(b.d || '') || (a.tm || '').localeCompare(b.tm || '') || a.o - b.o);
+        let run = 0;
+        const rows = ev.map(e => { run = r2(run + e.dr - e.cr); return { ...e, run }; });
+        return { rows, dr: sum(ev, e => e.dr), cr: sum(ev, e => e.cr), bal: run, cur: p.cur };
+      }
+      return {
+        general() {
+          const cur0 = c => (c === '$' || c === '€') ? c : ' ' + c;
+          const fc = (n, c) => { const k = Math.round(+n || 0), t = Math.abs(k).toLocaleString('en-US'); return (c === '$' || c === '€') ? (k < 0 ? '-' : '') + c + t : (k < 0 ? '-' : '') + t + ' ' + c; };
+          const rows = projIndex.list.map(pj => {
+            let d = null;
+            if (pj.id === projIndex.active) d = state;
+            else { try { d = JSON.parse(localStorage.getItem(projKey(pj.id))); } catch (e) { d = null; } }
+            if (!d || !Array.isArray(d.units)) d = { purchases: [], units: [], capital: [], settings: {} };
+            d = { ...d, purchases: d.purchases || [], capital: d.capital || [] };
+            const cur = (d.settings && d.settings.currency) || '$';
+            const fin = computeFinancials(d);
+            const sold = d.units.filter(u => u.sale).length;
+            return { pj, cur, fin, sold, total: d.units.length };
+          });
+          const byCur = {};
+          rows.forEach(r => {
+            const t = byCur[r.cur] = byCur[r.cur] || { exp: 0, con: 0, col: 0, rec: 0 };
+            t.exp += r.fin.totalExpenses; t.con += r.fin.totalContracts; t.col += r.fin.totalCollected; t.rec += r.fin.totalReceivables;
+          });
+          const lines = fn => Object.keys(byCur).map(c => `<div class="hm-cv s">${fc(fn(byCur[c]), c)}</div>`).join('') || '<div class="hm-cv s">0</div>';
+          return { rows, fc, lines, byCur, sold: rows.reduce((t, r) => t + r.sold, 0), total: rows.reduce((t, r) => t + r.total, 0) };
+        },
+        render() {
+          const root = g('hm-root'); if (!root) return;
+          if (generalView) { HM.renderGeneral(root); return; }
+          const debt = c => sum(G.workshops.filter(p => p.cur === c), p => Math.max(WS.bal(p), 0));
+          const dirs = c => sum(live(G.wcash).filter(m => m.kind === 'dir' && m.box === c), m => m.amount);
+          const purch = sum(state.purchases || [], p => +p.total || 0), sold = state.units.filter(u => u.sale).length;
+          const cards = [
+            card('💵', 'صندوق الدولار', one(WS.box('USD'), 'USD'), 'workshops'),
+            card('🪙', 'صندوق الليرة', one(WS.box('SYP'), 'SYP'), 'workshops'),
+            card('👷', 'ذمم الورشات والموردين', two(debt, true), 'parties'),
+            card('👤', 'سحوبات المدير', two(dirs, false), 'workshops'),
+            card('🧱', 'مشتريات المحضر', `<div class="hm-cv s">${formatMoney(purch)}</div>`, 'purchases'),
+            card('🏠', 'المبيعات', `<div class="hm-cv s">${sold} / ${state.units.length} وحدة</div>`, 'units'),
+            card('🏗️', 'المحاضر والصرف', '<div class="hm-cv s">التفاصيل</div>', 'projects'),
+            card('⚙️', 'التمويل والإعدادات', '<div class="hm-cv s">التفاصيل</div>', 'settings'),
+          ].join('');
+          root.innerHTML = `<div class="hm" data-t="${theme}"><div class="hm-top"><div class="hm-pn" onclick="PJ.open()">🏢 ${escapeHTML(state.settings.projectName)} ▾</div><button class="hm-tg" onclick="HM.toggle()">${theme === 'light' ? '🌙 داكن' : '☀️ فاتح'}</button></div><div class="hm-btns">${B.map(b => `<button class="hm-b ${b[1] ? 'o' : ''}" onclick="HM.act('${b[2]}')">${b[0]}</button>`).join('')}</div><div class="hm-cards">${cards}</div><button class="hm-fab" onclick="HM.act('pay')">+</button></div>`;
+        },
+        renderGeneral(root) {
+          const debt = c => sum(G.workshops.filter(p => p.cur === c), p => Math.max(WS.bal(p), 0));
+          const dirs = c => sum(live(G.wcash).filter(m => m.kind === 'dir' && m.box === c), m => m.amount);
+          const D = HM.general();
+          const cards = [
+            card('💵', 'صندوق الدولار', one(WS.box('USD'), 'USD'), 'workshops'),
+            card('🪙', 'صندوق الليرة', one(WS.box('SYP'), 'SYP'), 'workshops'),
+            card('👷', 'ذمم الورشات والموردين', two(debt, true), 'parties'),
+            card('👤', 'سحوبات المدير', two(dirs, false), 'workshops'),
+            card('🧱', 'مشتريات كل المحاضر', D.lines(t => t.exp), 'projects'),
+            card('🏠', 'المبيعات (كل المحاضر)', `<div class="hm-cv s">${D.sold} / ${D.total} وحدة</div>`, 'projects'),
+            card('💰', 'المحصّل من المشترين', D.lines(t => t.col), 'projects'),
+            card('⏳', 'المتبقي على المشترين', D.lines(t => t.rec), 'projects'),
+            card('🏗️', 'المحاضر والصرف', '<div class="hm-cv s">التفاصيل</div>', 'projects'),
+            card('⚙️', 'التمويل والإعدادات', '<div class="hm-cv s">التفاصيل</div>', 'settings'),
+          ].join('');
+          const list = D.rows.map(r => `<button onclick="PJ.go('${r.pj.id}')" class="hm-card" style="width:100%;flex-direction:row;justify-content:space-between;padding:.7rem .9rem;text-align:right"><span class="hm-ct">🏢 ${escapeHTML(r.pj.name || 'بدون اسم')}</span><span style="text-align:left" class="hm-cv s"><div>مشتريات: ${D.fc(r.fin.totalExpenses, r.cur)}</div><div>مباع: ${r.sold} / ${r.total} · محصّل: ${D.fc(r.fin.totalCollected, r.cur)}</div></span></button>`).join('');
+          const btns = B.filter(b => b[2] !== 'purchases' && b[2] !== 'units');
+          root.innerHTML = `<div class="hm" data-t="${theme}"><div class="hm-top"><div class="hm-pn" onclick="PJ.open()">📊 لوحة عامة ▾</div><button class="hm-tg" onclick="HM.toggle()">${theme === 'light' ? '🌙 داكن' : '☀️ فاتح'}</button></div><div class="hm-btns">${btns.map(b => `<button class="hm-b ${b[1] ? 'o' : ''}" onclick="HM.act('${b[2]}')">${b[0]}</button>`).join('')}</div><div class="hm-cards">${cards}</div><div class="hm-ct" style="margin:.9rem .2rem .5rem;text-align:right">🏢 المحاضر (اضغط للدخول)</div><div style="display:grid;gap:.6rem;padding-bottom:70px">${list}</div><button class="hm-fab" onclick="HM.act('pay')">+</button></div>`;
+        },
+        toggle() { theme = theme === 'light' ? 'dark' : 'light'; try { localStorage.setItem(TK, theme); } catch (e) { } HM.render(); },
+        go(tab) { switchMainTab(tab); window.scrollTo(0, 0); },
+        act(k) {
+          if (k === 'pay' || k === 'inv') { switchMainTab('workshops'); WS.mode(k); window.scrollTo(0, 0); }
+          else if (k === 'cash') openCash('in');
+          else if (k === 'dir') openCash('dir');
+          else if (k === 'xfer') openCash('xfer');
+          else if (k === 'stmt') HM.stmt();
+          else if (k === 'daily') HM.daily();
+          else { switchMainTab(k); window.scrollTo(0, 0); }
+        },
+        close() { g('hm-modal').classList.add('hidden'); },
+        stmt(pid) {
+          if (!G.workshops.length) return showToast('أضف ورشة أولًا من تبويب الورشات', 'warn');
+          M(`<h2 class="text-base font-extrabold text-amber-300 mb-3">📄 كشف حساب ورشة</h2><div class="grid grid-cols-2 gap-2"><select id="hs-p" onchange="HM.showStmt()" class="hm-inp">${G.workshops.map(p => `<option value="${p.id}">${escapeHTML(p.name)}</option>`).join('')}</select><select id="hs-s" onchange="HM.showStmt()" class="hm-inp"><option value="all">كل المحاضر</option>${projIndex.list.map(pj => `<option value="${pj.id}">${escapeHTML(pj.name || 'بدون اسم')}</option>`).join('')}</select></div><div id="hs-out" class="mt-3"></div>`);
+          if (pid && g('hs-p')) g('hs-p').value = pid;
+          HM.showStmt();
+        },
+        showStmt() {
+          const p = G.workshops.find(x => x.id === g('hs-p').value); if (!p) return;
+          const scope = g('hs-s').value, s = stmtHtml(p, scope);
+          const scopeTxt = scope === 'all' ? 'كل المحاضر' : pname(scope);
+          const tr = s.rows.map(e => `<tr style="border-bottom:1px solid #cbd5e1"><td style="padding:4px">${e.d}${e.tm ? '<div style="color:#64748b;font-size:11px">' + fmtTime(e.tm) + '</div>' : ''}</td><td style="padding:4px">${escapeHTML(e.t)}<div style="color:#64748b;font-size:11px">${escapeHTML(pname(e.pj))}</div></td><td style="padding:4px">${e.dr ? fm(e.dr, s.cur) : ''}</td><td style="padding:4px">${e.cr ? fm(e.cr, s.cur) : ''}</td><td style="padding:4px;font-weight:700">${fm(e.run, s.cur)}</td></tr>`).join('');
+          const table = `<table style="width:100%;border-collapse:collapse;font-size:12px"><thead><tr style="background:#e2e8f0"><th style="padding:4px">التاريخ</th><th style="padding:4px">البيان</th><th style="padding:4px">استحقاق</th><th style="padding:4px">مدفوع</th><th style="padding:4px">المتبقي</th></tr></thead><tbody>${tr || '<tr><td colspan="5" style="padding:8px">لا توجد حركات</td></tr>'}</tbody><tfoot><tr style="background:#f1f5f9;font-weight:800"><td colspan="2" style="padding:4px">الإجمالي</td><td style="padding:4px">${fm(s.dr, s.cur)}</td><td style="padding:4px">${fm(s.cr, s.cur)}</td><td style="padding:4px">${fm(s.bal, s.cur)}</td></tr></tfoot></table>`;
+          const head = `<div dir="rtl" style="font-family:Cairo,sans-serif;color:#0f172a"><h2 style="margin:0">مكتب البراء للمقاولات</h2><h3 style="margin:4px 0">كشف حساب: ${escapeHTML(p.name)}</h3><div style="font-size:12px;color:#475569;margin-bottom:8px">النطاق: ${escapeHTML(scopeTxt)} · الأرقام بعملة الاتفاق · بتاريخ ${todayISO()}</div>`;
+          lastPrint = { html: head + table + '</div>', name: `كشف_حساب_${p.name.replace(/[\\/:*?"<>|\s]+/g, '_')}_${todayISO()}.pdf` };
+          g('hs-out').innerHTML = `<div style="background:#fff;border-radius:12px;padding:10px;overflow-x:auto">${head + table}</div></div><button onclick="HM.pdf()" class="w-full mt-3 py-3 rounded-xl bg-amber-500 text-slate-950 font-extrabold">📄 تصدير PDF</button>`;
+        },
+        daily() {
+          M(`<h2 class="text-base font-extrabold text-amber-300 mb-3">📅 الحركة اليومية</h2><input id="hd-d" type="date" value="${todayISO()}" onchange="HM.showDaily()" class="hm-inp"><div id="hd-out" class="mt-3"></div>`);
+          HM.showDaily();
+        },
+        showDaily() {
+          const d = g('hd-d').value; if (!d) return;
+          const inv = live(G.winv).filter(x => x.date === d), pay = live(G.wpay).filter(x => x.date === d), cash = live(G.wcash).filter(x => x.date === d);
+          const tp = x => x.time ? '🕒 ' + fmtTime(x.time) + ' · ' : '';
+          const byT = (x, y) => (x.time || '').localeCompare(y.time || '');
+          const li = (t, sub) => `<div style="padding:5px 0;border-bottom:1px solid #cbd5e1;font-size:12px">${t}<div style="color:#64748b;font-size:11px">${sub}</div></div>`;
+          const rows = [
+            ...inv.slice().sort(byT).map(x => li(`🧾 ${escapeHTML(wname(x.party))} — استحقاق <b>${fm(x.amount, wcur(x.party))}</b>`, tp(x) + escapeHTML(pname(x.proj)) + (x.desc ? ' · ' + escapeHTML(x.desc) : ''))),
+            ...pay.slice().sort(byT).map(x => li(`${x.adv ? '🤝' : '💵'} ${escapeHTML(wname(x.party))} — ${x.adv ? 'سلفة' : 'دفع'} <b>${fm(x.paid, x.box)}</b>`, tp(x) + escapeHTML(pname(x.proj)) + (x.rate ? ' · سعر ' + x.rate + ' · يعادل ' + fm(x.eq, wcur(x.party)) : ''))),
+            ...cash.slice().sort(byT).map(x => li(`${x.kind === 'in' ? '⬇️ إيداع' : x.kind === 'dir' ? '👤 سحب المدير' : '🔄 تحويل صرف'} <b>${fm(x.amount, x.box)}</b>${x.kind === 'xfer' ? ' ← ' + fm(x.toAmt, x.to) : ''}`, tp(x) + escapeHTML(x.note || ''))),
+          ].join('');
+          const tot = ['USD', 'SYP'].map(c => `<div style="font-size:12px"><b>${c === 'USD' ? 'الدولار' : 'الليرة'}:</b> مدفوع للورشات ${fm(sum(pay.filter(x => x.box === c), x => x.paid), c)} · سحب المدير ${fm(sum(cash.filter(x => x.kind === 'dir' && x.box === c), x => x.amount), c)} · إيداع ${fm(sum(cash.filter(x => x.kind === 'in' && x.box === c), x => x.amount), c)}</div>`).join('');
+          const html = `<div dir="rtl" style="font-family:Cairo,sans-serif;color:#0f172a"><h2 style="margin:0">مكتب البراء للمقاولات</h2><h3 style="margin:4px 0">الحركة اليومية — ${d}</h3><div style="margin:6px 0">${tot}</div>${rows || '<div style="padding:8px">لا توجد حركات في هذا اليوم</div>'}<div style="font-size:11px;color:#64748b;margin-top:6px">يشمل حركات الورشات والصندوقين فقط (لا تشمل تبويب المشتريات القديم).</div></div>`;
+          lastPrint = { html, name: `الحركة_اليومية_${d}.pdf` };
+          g('hd-out').innerHTML = `<div style="background:#fff;border-radius:12px;padding:10px">${html}</div><button onclick="HM.pdf()" class="w-full mt-3 py-3 rounded-xl bg-amber-500 text-slate-950 font-extrabold">📄 تصدير PDF</button>`;
+        },
+        pdf() {
+          if (!lastPrint) return;
+          g('print-area').innerHTML = lastPrint.html;
+          exportPrintAreaToPDF(lastPrint.name);
+        },
+      };
+    })();
+
     function renderAll() {
+      PL.sync();
       populateStageSelect();
       renderKPIsAndHeader();
       renderCurrentView();
     }
 
     window.addEventListener('DOMContentLoaded', () => {
+      initProjects();
       loadState();
+      loadG();
       resetPurchaseForm();
       renderAll();
+      switchMainTab('home');
     });
   </script>
+<script>
+/* زر الرجوع في أندرويد: يغلق النافذة المفتوحة، ثم يعود للرئيسية، ثم يخرج من التطبيق */
+(function () {
+  const cap = window.Capacitor;
+  if (!cap || !cap.isNativePlatform || !cap.isNativePlatform() || !cap.Plugins || !cap.Plugins.App) return;
+  cap.Plugins.App.addListener('backButton', () => {
+    const modals = [['pl-modal', () => PL.close()], ['hm-modal', () => HM.close()], ['pj-modal', () => PJ.close()]];
+    for (const [id, close] of modals) {
+      const m = document.getElementById(id);
+      if (m && !m.classList.contains('hidden')) { close(); return; }
+    }
+    if (activeMainTab !== 'home') { switchMainTab('home'); return; }
+    cap.Plugins.App.exitApp();
+  });
+})();
+</script>
 </body>
 </html>
