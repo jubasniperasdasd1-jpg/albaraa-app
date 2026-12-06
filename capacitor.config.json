@@ -2,5 +2,6 @@
   "appId": "com.albaraa.contracting",
   "appName": "مكتب البراء",
   "webDir": "www",
-  "android": { "allowMixedContent": false }
+  "android": { "allowMixedContent": false },
+  "plugins": { "CapacitorHttp": { "enabled": true } }
 }

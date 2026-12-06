@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#0b1220" />
   <title>مكتب البراء للمقاولات — نظام إدارة البناء والمبيعات</title>
+  <meta name="author" content="عبدالله العبدالله">
+  <meta name="copyright" content="© 2026 عبدالله العبدالله. جميع الحقوق محفوظة.">
   <!-- خطوط عربية احترافية واضحة -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -210,6 +212,7 @@
           class="nav-btn shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 bg-slate-800/90 text-slate-300 hover:bg-slate-700">
           <span>⚙️</span><span>التمويل والإعدادات</span>
         </button>
+        <button onclick="openModal('modal-about')" id="nav-about" class="nav-btn shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 bg-slate-800/90 text-slate-300 hover:bg-slate-700"><span>ℹ️</span><span>حول التطبيق</span></button>
       </div>
     </nav>
   </header>
@@ -666,6 +669,15 @@
             </button>
           </form>
 
+          <!-- كلمة السر -->
+          <div class="pt-4 border-t border-slate-800 space-y-3">
+            <h3 class="text-sm font-extrabold text-white">🔒 الحماية بكلمة سر</h3>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="document.getElementById('cp-err').textContent='';['cp-old','cp-new','cp-new2'].forEach(i=>document.getElementById(i).value='');openModal('modal-changepw')" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs transition">🔑 تغيير كلمة السر</button>
+              <button onclick="LOCK.show()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-bold text-xs transition">🔒 قفل التطبيق الآن</button>
+            </div>
+          </div>
+
           <!-- النسخ الاحتياطي والاستيراد -->
           <div class="pt-4 border-t border-slate-800 space-y-3">
             <h3 class="text-sm font-extrabold text-white">النسخ الاحتياطي وإدارة البيانات</h3>
@@ -887,6 +899,66 @@
           <button type="submit" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold">✓ تأكيد السداد</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- شاشة القفل (كلمة السر) -->
+  <div id="lock-screen" class="no-print fixed inset-0 z-[100] flex items-center justify-center bg-slate-950 p-5" dir="rtl">
+    <div class="w-full max-w-sm text-center">
+      <div class="text-5xl mb-3">🔒</div>
+      <h2 class="text-xl font-extrabold text-white" id="lock-title">مكتب البراء للمقاولات</h2>
+      <p class="text-xs text-slate-400 mt-1 mb-5" id="lock-sub">أدخل كلمة السر للمتابعة</p>
+      <input type="password" id="lock-pw" autocomplete="off" placeholder="كلمة السر" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-4 py-3 text-slate-100 text-center text-lg" />
+      <input type="password" id="lock-pw2" autocomplete="off" placeholder="أعد كتابة كلمة السر" class="hidden w-full mt-2 rounded-xl bg-slate-900 border border-slate-700 px-4 py-3 text-slate-100 text-center text-lg" />
+      <div id="lock-err" class="text-rose-400 text-xs font-bold mt-2 min-h-[1rem]"></div>
+      <button id="lock-btn" class="w-full mt-3 px-4 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold">دخول</button>
+      <p id="lock-hint" class="hidden text-[11px] text-amber-300/90 leading-relaxed mt-4">احفظ كلمة السر جيداً: لا يمكن استرجاعها، ونسيانها يعني مسح بيانات التطبيق وفقدان البيانات غير المنسوخة احتياطياً.</p>
+    </div>
+  </div>
+
+  <!-- نافذة تغيير كلمة السر -->
+  <div id="modal-changepw" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
+    <div class="bg-slate-900 border border-emerald-500/40 rounded-2xl max-w-sm w-full p-5 shadow-2xl space-y-2" dir="rtl">
+      <h3 class="text-base font-extrabold text-white mb-1">🔑 تغيير كلمة السر</h3>
+      <input type="password" id="cp-old" placeholder="كلمة السر الحالية" class="w-full rounded-xl bg-slate-800 border border-slate-700 px-3 py-2.5 text-slate-100" />
+      <input type="password" id="cp-new" placeholder="كلمة السر الجديدة (4 أحرف على الأقل)" class="w-full rounded-xl bg-slate-800 border border-slate-700 px-3 py-2.5 text-slate-100" />
+      <input type="password" id="cp-new2" placeholder="أعد كتابة الجديدة" class="w-full rounded-xl bg-slate-800 border border-slate-700 px-3 py-2.5 text-slate-100" />
+      <div id="cp-err" class="text-rose-400 text-xs font-bold min-h-[1rem]"></div>
+      <div class="flex justify-end gap-2 pt-1">
+        <button onclick="closeModal('modal-changepw')" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-200 font-bold text-sm">إلغاء</button>
+        <button onclick="LOCK.change()" class="px-4 py-2 rounded-xl bg-emerald-600 text-white font-extrabold text-sm">حفظ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة حول التطبيق -->
+  <div id="modal-about" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4" onclick="if(event.target===this)closeModal('modal-about')">
+    <div class="bg-slate-900 border border-emerald-500/40 rounded-2xl max-w-md w-full p-5 shadow-2xl max-h-[90vh] overflow-y-auto" dir="rtl">
+      <div class="text-center mb-4">
+        <img src="data:image/jpeg;base64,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" alt="شعار التطبيق" class="w-24 h-24 rounded-2xl mx-auto shadow-lg mb-3" />
+        <h3 class="text-lg font-extrabold text-white">مكتب البراء للمقاولات</h3>
+        <p class="text-xs text-slate-400 mt-1">نظام إدارة البناء والمبيعات — الإصدار 1.0.0</p>
+      </div>
+      <div class="space-y-2 text-sm">
+        <div class="rounded-xl bg-slate-800/70 p-3">
+          <div class="text-[11px] text-slate-400 font-bold">المطوّر</div>
+          <div class="text-slate-100 font-extrabold">عبدالله العبدالله</div>
+        </div>
+        <a href="tel:+963964341059" class="block rounded-xl bg-slate-800/70 hover:bg-slate-700 p-3">
+          <div class="text-[11px] text-slate-400 font-bold">الهاتف</div>
+          <div class="text-slate-100 font-extrabold" dir="ltr" style="text-align:right">00963964341059</div>
+        </a>
+        <a href="https://wa.me/963964341059" target="_blank" rel="noopener" class="block rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 p-3">
+          <div class="text-[11px] text-emerald-300 font-bold">واتساب</div>
+          <div class="text-emerald-200 font-extrabold" dir="ltr" style="text-align:right">00963964341059</div>
+        </a>
+        <a href="mailto:jubasniperasdasd@gmail.com" class="block rounded-xl bg-slate-800/70 hover:bg-slate-700 p-3">
+          <div class="text-[11px] text-slate-400 font-bold">البريد الإلكتروني</div>
+          <div class="text-slate-100 font-extrabold break-all" dir="ltr" style="text-align:right">jubasniperasdasd@gmail.com</div>
+        </a>
+      </div>
+      <p class="text-[11px] text-slate-400 text-center leading-relaxed mt-4">© 2026 عبدالله العبدالله. جميع الحقوق محفوظة.<br>جميع حقوق الملكية الفكرية لهذا التطبيق محفوظة للمطوّر وحده، ويُمنع نسخه أو إعادة توزيعه أو تعديله دون إذن خطي منه.</p>
+      <button onclick="closeModal('modal-about')" class="w-full mt-4 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-sm">إغلاق</button>
     </div>
   </div>
 
@@ -3293,8 +3365,57 @@
         });
         return out;
       }
+      const AIK = 'albaraa_ai_v1', DEF = { anthropic: 'claude-sonnet-5-5', gemini: 'gemini-2.5-flash' };
+      function aiCfg() { try { const c = JSON.parse(localStorage.getItem(AIK) || 'null'); return c && c.key && DEF[c.provider] ? c : null; } catch (e) { return null; } }
+      function aiBox() {
+        const c = aiCfg(), p = c ? c.provider : 'anthropic';
+        return `<details class="rounded-xl border border-slate-700 p-3" ${c ? '' : 'open'}><summary class="font-bold text-sm text-amber-300 cursor-pointer">⚙️ إعدادات الذكاء الاصطناعي ${c ? '✓ (مفتاح محفوظ)' : ''}</summary><div class="space-y-2 mt-3"><select id="ai-p" onchange="PL.aiP()" class="${inp}"><option value="anthropic" ${p === 'anthropic' ? 'selected' : ''}>Claude (Anthropic)</option><option value="gemini" ${p === 'gemini' ? 'selected' : ''}>Gemini (Google)</option></select><input id="ai-k" type="password" autocomplete="off" placeholder="${c ? '•••••• (اتركه فارغًا للإبقاء على المفتاح)' : 'الصق مفتاح API هنا'}" class="${inp}"><input id="ai-m" value="${escapeHTML(c ? c.model : DEF[p])}" class="${inp}"><p class="text-[11px] text-slate-400">المفتاح يُحفظ على هذا الجهاز فقط ولا يدخل في النسخ الاحتياطية. تُحسب كل قراءة على حساب المزود الذي تختاره، فضع حدًا للصرف في حسابك. تأكد أن المزود متاح في بلدك وأن استخدامك يوافق شروطه.</p><div class="flex gap-2"><button onclick="PL.aiSave()" class="flex-1 py-2 rounded-xl bg-emerald-600 font-extrabold">حفظ</button>${c ? '<button onclick="PL.aiClear()" class="px-4 rounded-xl bg-slate-700 font-bold">حذف المفتاح</button>' : ''}</div></div></details>`;
+      }
+      /* تصغير الصورة قبل الإرسال (أسرع وأرخص وتناسب حدود المزودين) */
+      function shrink(im) {
+        const m = Math.max(im.naturalWidth, im.naturalHeight), k = Math.min(1, 1600 / m);
+        const c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(im.naturalWidth * k)); c.height = Math.max(1, Math.round(im.naturalHeight * k));
+        const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height);
+        return c.toDataURL('image/jpeg', 0.85);
+      }
+      function parseJson(t) {
+        let s = String(t || '').replace(/```json|```/g, '').trim();
+        const a = s.indexOf('{'), b = s.lastIndexOf('}');
+        if (a < 0 || b < a) throw new SyntaxError('no json');
+        return JSON.parse(s.slice(a, b + 1));
+      }
+      async function callAi(cfg, dataUrl) {
+        const b64 = dataUrl.split(',')[1];
+        let res, text;
+        if (cfg.provider === 'gemini') {
+          res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(cfg.model)}:generateContent`, {
+            method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': cfg.key },
+            body: JSON.stringify({ contents: [{ parts: [{ inline_data: { mime_type: 'image/jpeg', data: b64 } }, { text: PROMPT }] }], generationConfig: { responseMimeType: 'application/json', temperature: 0 } })
+          });
+        } else {
+          res = await fetch('https://api.anthropic.com/v1/messages', {
+            method: 'POST', headers: { 'content-type': 'application/json', 'x-api-key': cfg.key, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' },
+            body: JSON.stringify({ model: cfg.model, max_tokens: 8000, messages: [{ role: 'user', content: [{ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: b64 } }, { type: 'text', text: PROMPT }] }] })
+          });
+        }
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) { const e = new Error((data.error && (data.error.message || data.error)) || ''); e.status = res.status; throw e; }
+        if (cfg.provider === 'gemini') text = (((data.candidates || [])[0] || {}).content || { parts: [] }).parts.map(p => p.text || '').join('');
+        else text = (data.content || []).map(c => c.text || '').join('');
+        return parseJson(text);
+      }
+      function aiErr(e) {
+        const s = e && e.status;
+        if (s === 401 || s === 403) return 'المفتاح غير صالح أو غير مسموح له بهذا النموذج. تحقق من المفتاح.';
+        if (s === 404) return 'اسم النموذج غير صحيح. عدّله من إعدادات الذكاء الاصطناعي.';
+        if (s === 429) return 'تجاوزت حد الاستخدام أو انتهى الرصيد في حساب المزود.';
+        if (s) return 'رفض المزود الطلب (' + s + '): ' + String(e.message || '').slice(0, 140);
+        if (e && e.name === 'SyntaxError') return 'ردّ الذكاء الاصطناعي لم يكن بصيغة مفهومة. أعد المحاولة.';
+        return 'تعذّر الاتصال بالمزود. تحقق من الإنترنت ومن أن المزود متاح في منطقتك.';
+      }
       function s1(msg) {
-        g('pl-box').innerHTML = `<div class="flex justify-between items-center mb-3"><h2 class="text-base font-extrabold text-amber-300">📐 إضافة مخطط من صورة</h2><button onclick="PL.close()" class="text-slate-400 text-lg px-2">✕</button></div><div class="space-y-3 text-sm"><div><label class="block text-xs font-bold text-slate-300 mb-1">صورة المخطط (JPG / PNG)</label><input id="pl-file" type="file" accept="image/*" class="${inp}"></div><div class="grid grid-cols-2 gap-2.5"><div><label class="block text-xs font-bold text-slate-300 mb-1">اسم المخطط</label><input id="pl-name" value="الطابق الأرضي" class="${inp}"></div><div><label class="block text-xs font-bold text-slate-300 mb-1">رقم الطابق</label><input id="pl-floor" type="number" value="0" class="${inp}"></div></div><p class="text-[11px] text-slate-400">تُرسل الصورة إلى Claude لقراءتها وتستهلك من استخدام حسابك. ثم تراجع الوحدات وتصححها قبل الحفظ.</p><div id="pl-msg" class="text-xs text-amber-300">${msg || ''}</div><button id="pl-go" onclick="PL.read()" class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold">اقرأ المخطط وابنِه تلقائيًا</button></div>`;
+        g('pl-box').innerHTML = `<div class="flex justify-between items-center mb-3"><h2 class="text-base font-extrabold text-amber-300">📐 إضافة مخطط من صورة</h2><button onclick="PL.close()" class="text-slate-400 text-lg px-2">✕</button></div><div class="space-y-3 text-sm"><div><label class="block text-xs font-bold text-slate-300 mb-1">صورة المخطط (JPG / PNG)</label><input id="pl-file" type="file" accept="image/*" class="${inp}"></div><div class="grid grid-cols-2 gap-2.5"><div><label class="block text-xs font-bold text-slate-300 mb-1">اسم المخطط</label><input id="pl-name" value="الطابق الأرضي" class="${inp}"></div><div><label class="block text-xs font-bold text-slate-300 mb-1">رقم الطابق</label><input id="pl-floor" type="number" value="0" class="${inp}"></div></div><p class="text-[11px] text-slate-400">تُرسل الصورة إلى مزود الذكاء الاصطناعي الذي تختاره لقراءتها. ثم تراجع الوحدات وتصححها قبل الحفظ.</p>${aiBox()}<div id="pl-msg" class="text-xs text-amber-300">${msg || ''}</div><button id="pl-go" onclick="PL.read()" class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold">اقرأ المخطط وابنِه تلقائيًا</button></div>`;
       }
       function collect() {
         if (!draft) return;
@@ -3345,29 +3466,42 @@
         close() { run++; draft = null; g('pl-modal').classList.add('hidden'); },
         again() { draft = null; s1(''); },
         rm(i) { collect(); draft.units.splice(i, 1); s2(); },
+        aiP() { const p = g('ai-p').value, cur = g('ai-m').value.trim(); if (!cur || Object.values(DEF).includes(cur)) g('ai-m').value = DEF[p]; },
+        aiSave() {
+          const old = aiCfg(), p = g('ai-p').value;
+          const k = g('ai-k').value.trim() || (old && old.provider === p ? old.key : ''), m = g('ai-m').value.trim() || DEF[p];
+          if (!k) return showToast('الصق مفتاح API أولًا', 'warn');
+          try { localStorage.setItem(AIK, JSON.stringify({ provider: p, key: k, model: m })); } catch (e) { return showToast('تعذّر حفظ المفتاح', 'error'); }
+          g('ai-k').value = ''; g('pl-msg').textContent = 'تم حفظ إعدادات الذكاء الاصطناعي ✓ يمكنك الآن قراءة المخطط.';
+        },
+        aiClear() { try { localStorage.removeItem(AIK); } catch (e) { } s1('تم حذف المفتاح.'); },
         async read() {
           const f = g('pl-file').files[0], name = g('pl-name').value.trim(), fl = parseInt(g('pl-floor').value, 10);
           const msg = t => { g('pl-msg').textContent = t; };
           if (!f) return msg('اختر صورة المخطط أولًا');
+          const cfg = aiCfg(), inClaude = !!(window.claude && window.claude.use), useKey = !!cfg && !inClaude;
           let sample = null;
-          try { sample = window.claude ? await window.claude.use('sample') : null; } catch (e) { }
-          if (!sample) return msg('القراءة التلقائية غير متاحة هنا. افتح الرابط من حسابك في Claude.');
-          const lim = await sample.limits().catch(() => null);
-          if (!lim || !lim.images) return msg('إرسال الصور غير متاح في هذا العرض.');
+          if (!useKey && inClaude) { try { sample = await window.claude.use('sample'); } catch (e) { } }
+          if (!useKey && !sample) return msg('لقراءة المخطط داخل التطبيق: افتح «إعدادات الذكاء الاصطناعي» بالأعلى، اختر المزود، أدخل مفتاح API واحفظه، ثم أعد المحاولة.');
+          if (sample) {
+            const lim = await sample.limits().catch(() => null);
+            if (!lim || !lim.images) return msg('إرسال الصور غير متاح في هذا العرض.');
+          }
           const my = ++run; g('pl-go').disabled = true; msg('جارٍ قراءة المخطط... قد يستغرق حتى دقيقة ⏳');
           try {
             const url = await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(f); });
             const im = new Image(); await new Promise((ok, no) => { im.onload = ok; im.onerror = no; im.src = url; });
             const h = Math.max(300, Math.min(2500, Math.round(1000 * im.naturalHeight / im.naturalWidth)));
-            const out = await sample.json(PROMPT, { images: [f], modelTier: 'default', cache: false });
+            const out = useKey ? await callAi(cfg, shrink(im)) : await sample.json(PROMPT, { images: [f], modelTier: 'default', cache: false });
             if (my !== run) return;
             const units = clean(out);
             if (!units.length) { g('pl-go').disabled = false; return msg('لم أتمكن من استخراج وحدات من هذه الصورة. جرّب صورة أوضح.'); }
-            draft = { url, h, pname: name || 'مخطط', pfloor: isNaN(fl) ? 0 : fl, units };
+            draft = { url: shrink(im), h, pname: name || 'مخطط', pfloor: isNaN(fl) ? 0 : fl, units };
             s2();
           } catch (e) {
             if (my !== run) return;
             g('pl-go').disabled = false;
+            if (useKey) return msg(aiErr(e));
             const c = e && e.code;
             msg(c === 'not_granted' ? 'لم توافق على استخدام Claude لهذه الصفحة.' : c === 'rate_limited' ? 'محاولات كثيرة، انتظر قليلًا ثم أعد.' : c === 'image_rejected' ? 'الصورة غير مقبولة (النوع أو الحجم). جرّب JPG أو PNG أصغر.' : 'تعذّرت القراءة. حاول مرة أخرى.');
           }
@@ -3554,12 +3688,72 @@
     });
   </script>
 <script>
+/* قفل التطبيق بكلمة سر (تُخزَّن مشفّرة SHA-256 مع salt على الجهاز، ولا تدخل في النسخ الاحتياطية) */
+const LOCK = (function () {
+  const K = 'albaraa_lock_v1';
+  const $ = id => document.getElementById(id);
+  const hex = buf => Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+  async function hash(pw, salt) {
+    const data = new TextEncoder().encode(salt + '|' + pw);
+    if (window.crypto && crypto.subtle) return hex(await crypto.subtle.digest('SHA-256', data));
+    let x = 5381; for (const c of salt + '|' + pw) x = ((x << 5) + x + c.charCodeAt(0)) >>> 0; return 'f' + x;
+  }
+  const rnd = () => hex(crypto.getRandomValues(new Uint8Array(16)));
+  const get = () => { try { return JSON.parse(localStorage.getItem(K)); } catch (e) { return null; } };
+  let mode = 'login';
+  function show() {
+    const has = !!get(); mode = has ? 'login' : 'setup';
+    $('lock-screen').classList.remove('hidden'); $('lock-screen').classList.add('flex');
+    $('lock-pw').value = ''; $('lock-pw2').value = ''; $('lock-err').textContent = '';
+    $('lock-pw2').classList.toggle('hidden', has);
+    $('lock-hint').classList.toggle('hidden', has);
+    $('lock-sub').textContent = has ? 'أدخل كلمة السر للمتابعة' : 'أنشئ كلمة سر لحماية بياناتك';
+    $('lock-btn').textContent = has ? 'دخول' : 'حفظ ودخول';
+    setTimeout(() => $('lock-pw').focus(), 50);
+  }
+  function hide() { $('lock-screen').classList.add('hidden'); $('lock-screen').classList.remove('flex'); }
+  async function submit() {
+    const pw = $('lock-pw').value, err = $('lock-err');
+    if (mode === 'setup') {
+      if (pw.length < 4) { err.textContent = 'كلمة السر 4 أحرف على الأقل'; return; }
+      if (pw !== $('lock-pw2').value) { err.textContent = 'كلمتا السر غير متطابقتين'; return; }
+      const salt = rnd();
+      localStorage.setItem(K, JSON.stringify({ salt, hash: await hash(pw, salt) }));
+      hide();
+    } else {
+      const d = get();
+      if (d && await hash(pw, d.salt) === d.hash) hide();
+      else { err.textContent = 'كلمة السر غير صحيحة'; $('lock-pw').value = ''; }
+    }
+  }
+  async function change() {
+    const d = get(), e = $('cp-err'), o = $('cp-old').value, n = $('cp-new').value;
+    if (!d || await hash(o, d.salt) !== d.hash) { e.textContent = 'كلمة السر الحالية غير صحيحة'; return; }
+    if (n.length < 4) { e.textContent = 'الجديدة 4 أحرف على الأقل'; return; }
+    if (n !== $('cp-new2').value) { e.textContent = 'كلمتا السر غير متطابقتين'; return; }
+    const salt = rnd();
+    localStorage.setItem(K, JSON.stringify({ salt, hash: await hash(n, salt) }));
+    closeModal('modal-changepw');
+    if (typeof showToast === 'function') showToast('تم تغيير كلمة السر', 'success');
+  }
+  document.addEventListener('DOMContentLoaded', () => {
+    $('lock-btn').onclick = submit;
+    ['lock-pw', 'lock-pw2'].forEach(i => $(i).addEventListener('keydown', e => { if (e.key === 'Enter') submit(); }));
+    show();
+    const cap = window.Capacitor;
+    if (cap && cap.Plugins && cap.Plugins.App) cap.Plugins.App.addListener('appStateChange', s => { if (!s.isActive) show(); });
+  });
+  return { show, change };
+})();
+</script>
+<script>
 /* زر الرجوع في أندرويد: يغلق النافذة المفتوحة، ثم يعود للرئيسية، ثم يخرج من التطبيق */
 (function () {
   const cap = window.Capacitor;
   if (!cap || !cap.isNativePlatform || !cap.isNativePlatform() || !cap.Plugins || !cap.Plugins.App) return;
   cap.Plugins.App.addListener('backButton', () => {
-    const modals = [['pl-modal', () => PL.close()], ['hm-modal', () => HM.close()], ['pj-modal', () => PJ.close()]];
+    const ls = document.getElementById('lock-screen'); if (ls && !ls.classList.contains('hidden')) { cap.Plugins.App.exitApp(); return; }
+    const modals = [['modal-changepw', () => closeModal('modal-changepw')], ['modal-about', () => closeModal('modal-about')], ['pl-modal', () => PL.close()], ['hm-modal', () => HM.close()], ['pj-modal', () => PJ.close()]];
     for (const [id, close] of modals) {
       const m = document.getElementById(id);
       if (m && !m.classList.contains('hidden')) { close(); return; }

@@ -17,5 +17,10 @@
     "@fontsource/cairo": "^5.0.0",
     "html2canvas": "1.4.1",
     "jspdf": "2.5.1"
+  },
+  "author": "عبدالله العبدالله <jubasniperasdasd@gmail.com>",
+  "license": "UNLICENSED",
+  "devDependencies": {
+    "@capacitor/assets": "^3.0.5"
   }
 }
