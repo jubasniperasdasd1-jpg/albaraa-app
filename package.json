@@ -1,0 +1,75 @@
+{
+  "name": "albaraa-app",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "prepare:web": "node scripts/prepare.mjs",
+    "sync": "node scripts/prepare.mjs && cap sync android",
+    "desktop": "node scripts/prepare.mjs && electron .",
+    "dist:win": "node scripts/prepare.mjs && electron-builder --win --publish never"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.0.0",
+    "@capacitor/app": "^6.0.0",
+    "@capacitor/cli": "^6.0.0",
+    "@capacitor/core": "^6.0.0",
+    "@capacitor/filesystem": "^6.0.0",
+    "@capacitor/share": "^6.0.0",
+    "@fontsource/cairo": "^5.0.0",
+    "html2canvas": "1.4.1",
+    "jspdf": "2.5.1"
+  },
+  "author": "عبدالله العبدالله <jubasniperasdasd@gmail.com>",
+  "license": "UNLICENSED",
+  "devDependencies": {
+    "@capacitor/assets": "^3.0.5",
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "description": "مكتب البراء للمقاولات — نظام إدارة البناء والمبيعات",
+  "main": "desktop/main.cjs",
+  "homepage": "https://github.com",
+  "build": {
+    "appId": "com.albaraa.contractor",
+    "productName": "مكتب البراء للمقاولات",
+    "copyright": "© 2026 عبدالله العبدالله. جميع الحقوق محفوظة.",
+    "files": [
+      "desktop/**",
+      "www/**",
+      "package.json",
+      "!node_modules/**"
+    ],
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "win": {
+      "icon": "build/icon.png",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "language": "1025",
+      "artifactName": "Albaraa-Setup-${version}.${ext}"
+    },
+    "portable": {
+      "artifactName": "Albaraa-Portable-${version}.${ext}"
+    }
+  }
+}
